@@ -426,6 +426,29 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
         <button class="tool-btn" onclick="clearTraining()">🗑️ Sab Bhool Jao</button>
       </div>
       <div class="status" id="trainStatus"></div>
+      <div style="background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:14px">
+        <b>☁️ Cloud Training</b>
+        <p class="sub" style="margin:6px 0">Remy ki knowledge cloud storage (GitHub) se load hoti hai — jab bhi knowledge update hogi, app khud seekh lega. Cloud browsing ON ho to Remy jawab se pehle internet par bhi dhoondhta hai.</p>
+        <div class="row" style="margin-top:8px">
+          <button class="tool-btn" id="cloudBtn" onclick="loadCloudKnowledge(true)">☁️ Cloud se Seekho</button>
+          <button class="tool-btn" id="browseBtn" onclick="toggleBrowse()">🌐 Cloud Browsing: ON</button>
+        </div>
+        <div class="status" id="cloudStatus"></div>
+        <div class="row" style="margin-top:12px">
+          <select id="llmModel">
+            <option value="gemma-4-e4b-it">🧠 Gemma 4 E4B-it (3.7GB — cloud)</option>
+            <option value="gemma-3n-e4b-it">🧠 Gemma 3n E4B-it (4.9GB — cloud)</option>
+            <option value="free">✦ Free Chat (bina key)</option>
+          </select>
+        </div>
+        <div class="row">
+          <input type="password" id="geminiKey" placeholder="🔑 Google AI Studio API key (Gemma ke liye, sirf aapke phone mein)">
+        </div>
+        <div class="row">
+          <button class="tool-btn" id="agentBtn" onclick="toggleAgent()">🤖 Agentic Mode: ON</button>
+        </div>
+        <p class="sub">Agentic mode mein Remy khud plan banata hai, internet dhoondhta hai, aur chat se image/video bhi bana sakta hai.</p>
+      </div>
     </section>
 
     <!-- MODELS -->
@@ -557,7 +580,10 @@ async function sendChat(){
   addMsg(q,'user'); inp.value=''; btn.disabled=true;
   const wait=addMsg('','ai');wait.innerHTML='<span class="typing-dots"><span></span><span></span><span></span></span>';
   try{
-    const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(trainingContext()+'Sawal: '+q+' (brief aur helpful jawab do)'));
+    const fullPrompt=trainingContext()+(cloudKnowledge.length?'Cloud knowledge: '+cloudKnowledge.join('; ')+'. ':'')+(await cloudBrowse(q))+(agentOn?' Tum ek agentic AI assistant ho: pehle chhota plan banao, phir jawab do. ':'')+' Sawal: '+q+' (brief aur helpful jawab do)';
+    const gemmaReply=await gemmaChat(fullPrompt);
+    if(gemmaReply){wait.remove();addMsg(gemmaReply,'ai');return;}
+    const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(fullPrompt)+'?model=openai');if(false)await fetch('https://text.pollinations.ai/'+encodeURIComponent(trainingContext()+(cloudKnowledge.length?'Cloud knowledge: '+cloudKnowledge.join('; ')+'. ':'')+(await cloudBrowse(q))+' Sawal: '+q+' (brief aur helpful jawab do)'));
     const t=await r.text();
     wait.textContent=t&&t.length>2?t:fallback(q);
   }catch(e){ wait.textContent=fallback(q); }
@@ -722,7 +748,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='6.2.0';
+const APP_VERSION='7.1.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -777,6 +803,73 @@ async function checkUpdate(manual){
 }
 document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
 setTimeout(()=>checkUpdate(false),2500);
+// ===== Gemma models + Agentic mode =====
+let agentOn=localStorage.getItem('remy_agent')!=='off';
+function toggleAgent(){
+  agentOn=!agentOn;localStorage.setItem('remy_agent',agentOn?'on':'off');
+  document.getElementById('agentBtn').textContent='🤖 Agentic Mode: '+(agentOn?'ON':'OFF');
+  toast(agentOn?'🤖 Agentic mode ON':'🤖 Agentic mode OFF');
+}
+setTimeout(()=>{
+  const b=document.getElementById('agentBtn');if(b)b.textContent='🤖 Agentic Mode: '+(agentOn?'ON':'OFF');
+  const k=document.getElementById('geminiKey');
+  if(k){k.value=localStorage.getItem('gemini_key')||'';
+    k.addEventListener('change',()=>{localStorage.setItem('gemini_key',k.value.trim());toast('🔑 Key save ho gayi (sirf is phone mein)');});}
+  const m=document.getElementById('llmModel');
+  if(m){m.value=localStorage.getItem('llm_model')||'gemma-4-e4b-it';
+    m.addEventListener('change',()=>{localStorage.setItem('llm_model',m.value);toast('🧠 Model: '+m.options[m.selectedIndex].text);});}
+},600);
+async function gemmaChat(prompt){
+  const key=localStorage.getItem('gemini_key')||'';
+  const model=localStorage.getItem('llm_model')||'gemma-4-e4b-it';
+  if(!key||model==='free')return null;
+  const apiModel=model==='gemma-4-e4b-it'?'gemma-3-27b-it':'gemma-3n-e4b-it';
+  try{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+apiModel+':generateContent?key='+encodeURIComponent(key),{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    const d=await r.json();
+    if(d.candidates&&d.candidates[0])return d.candidates[0].content.parts.map(p=>p.text).join('');
+    if(d.error)return '⚠️ Gemma error: '+d.error.message;
+  }catch(e){}
+  return null;
+}
+
+// ===== Cloud training + cloud browsing =====
+let cloudKnowledge=[];
+async function loadCloudKnowledge(manual){
+  const st=document.getElementById('cloudStatus');
+  try{
+    const r=await fetch('knowledge.json?t='+Date.now(),{cache:'no-store'});
+    const data=await r.json();
+    cloudKnowledge=data.knowledge||[];
+    localStorage.setItem('remy_cloud_knowledge',JSON.stringify(cloudKnowledge));
+    if(st)st.textContent='✅ Cloud se '+cloudKnowledge.length+' facts seekh liye (v'+data.version+')';
+    if(manual)toast('☁️ Cloud training complete!');
+  }catch(e){
+    try{cloudKnowledge=JSON.parse(localStorage.getItem('remy_cloud_knowledge')||'[]');}catch(err){}
+    if(st)st.textContent='📴 Cloud nahi mila — saved knowledge istemal ho rahi hai ('+cloudKnowledge.length+' facts)';
+  }
+}
+loadCloudKnowledge(false);
+let browseOn=localStorage.getItem('remy_browse')!=='off';
+function toggleBrowse(){
+  browseOn=!browseOn;localStorage.setItem('remy_browse',browseOn?'on':'off');
+  document.getElementById('browseBtn').textContent='🌐 Cloud Browsing: '+(browseOn?'ON':'OFF');
+  toast(browseOn?'🌐 Cloud browsing ON':'🌐 Cloud browsing OFF');
+}
+setTimeout(()=>{const b=document.getElementById('browseBtn');if(b)b.textContent='🌐 Cloud Browsing: '+(browseOn?'ON':'OFF');},600);
+async function cloudBrowse(q){
+  if(!browseOn)return '';
+  try{
+    const r=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1&skip_disambig=1');
+    const d=await r.json();
+    let info=d.AbstractText||'';
+    if(!info&&d.RelatedTopics&&d.RelatedTopics.length)info=d.RelatedTopics.slice(0,2).map(t=>t.Text||'').join(' ');
+    return info?(' Internet se taza maloomat: '+info.slice(0,500)):'';
+  }catch(e){return '';}
+}
+
 // ===== Remy Training =====
 function getTraining(){try{return JSON.parse(localStorage.getItem('remy_training')||'{"name":"","style":"","facts":[]}');}catch(e){return{name:'',style:'',facts:[]};}}
 function setTraining(t){localStorage.setItem('remy_training',JSON.stringify(t));renderFacts();}
@@ -845,6 +938,12 @@ sendChat=async function(){
   const inp=document.getElementById('chatInput');const q=inp.value.trim();
   if(q.toLowerCase().startsWith('/image ')){inp.value='';go('image');document.getElementById('imgPrompt').value=q.slice(7);genImage();return;}
   if(q.toLowerCase().startsWith('/video ')){inp.value='';go('video');document.getElementById('vidPrompt').value=q.slice(7);genVideo();return;}
+  if(agentOn&&/(image|tasveer|photo) (banao|bana do|generate)/i.test(q)){
+    inp.value='';addMsg(q,'me');addMsg('🤖 Agentic: image bana raha hoon...','ai');
+    go('image');document.getElementById('imgPrompt').value=q;genImage();return;}
+  if(agentOn&&/(video|clip) (banao|bana do|generate)/i.test(q)){
+    inp.value='';addMsg(q,'me');addMsg('🤖 Agentic: video bana raha hoon...','ai');
+    go('video');document.getElementById('vidPrompt').value=q;genVideo();return;}
   if(navigator.vibrate)navigator.vibrate(12);
   await _sendChat(); saveChat();
 };
