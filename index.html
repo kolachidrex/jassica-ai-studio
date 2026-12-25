@@ -105,15 +105,44 @@ footer{text-align:center;color:var(--muted);padding:34px 5%;border-top:1px solid
 
   <!-- VIDEO -->
   <section class="card" id="card-video">
-    <h2>Video Generation</h2>
-    <p class="sub">Describe a scene and create a moving video preview from your idea.</p>
+    <h2>🎬 Video Generation Tool</h2>
+    <p class="sub">Describe a scene, choose style and motion — AI creates a moving video you can download.</p>
     <div class="row">
-      <input id="vidPrompt" placeholder="e.g. ocean waves at golden sunset, slow motion">
-      <button class="go" id="vidBtn" onclick="genVideo()">Generate Video</button>
+      <input id="vidPrompt" placeholder="e.g. a bride crying in a wedding hall, cinematic">
+    </div>
+    <div class="row">
+      <select id="vidStyle" style="flex:1">
+        <option value="cinematic film still, dramatic light">🎥 Cinematic</option>
+        <option value="telenovela drama scene, emotional, warm light">💔 Telenovela Drama</option>
+        <option value="anime style, vibrant colors">🌸 Anime</option>
+        <option value="realistic photo, natural light">📷 Realistic</option>
+        <option value="dark moody, neon lights, night">🌙 Dark / Neon</option>
+      </select>
+      <select id="vidMotion" style="flex:1">
+        <option value="zoomin">🔍 Zoom In</option>
+        <option value="zoomout">🔭 Zoom Out</option>
+        <option value="panleft">⬅️ Pan Left</option>
+        <option value="panright">➡️ Pan Right</option>
+      </select>
+      <select id="vidDur" style="flex:0 0 130px">
+        <option value="5000">5 seconds</option>
+        <option value="8000" selected>8 seconds</option>
+        <option value="10000">10 seconds</option>
+      </select>
+      <select id="vidSize" style="flex:0 0 150px">
+        <option value="1280x720">Wide 16:9</option>
+        <option value="720x1280">Vertical 9:16</option>
+        <option value="1024x1024">Square 1:1</option>
+      </select>
+    </div>
+    <div class="row">
+      <input id="vidCaption" placeholder="Caption text on video (optional)">
+      <button class="go" id="vidBtn" onclick="genVideo()">🎬 Generate Video</button>
     </div>
     <div class="chips">
+      <span class="chip" onclick="quickVid(this)">ocean waves at golden sunset</span>
       <span class="chip" onclick="quickVid(this)">rain falling on a city street at night</span>
-      <span class="chip" onclick="quickVid(this)">flowers blooming in spring garden</span>
+      <span class="chip" onclick="quickVid(this)">a bride escaping her wedding, tears</span>
       <span class="chip" onclick="quickVid(this)">stars moving over mountains</span>
     </div>
     <div class="status" id="vidStatus"></div>
@@ -185,35 +214,53 @@ function genVideo(){
   const p=document.getElementById('vidPrompt').value.trim();
   const st=document.getElementById('vidStatus'),res=document.getElementById('vidResult'),btn=document.getElementById('vidBtn');
   if(!p){st.textContent='Please write a video prompt first.';return;}
-  btn.disabled=true; st.textContent='🎬 Creating your video scene... please wait';
+  const style=document.getElementById('vidStyle').value;
+  const motion=document.getElementById('vidMotion').value;
+  const dur=+document.getElementById('vidDur').value;
+  const caption=document.getElementById('vidCaption').value.trim();
+  const [W,H]=document.getElementById('vidSize').value.split('x').map(Number);
+  btn.disabled=true; st.textContent='🎬 Creating your video... please wait';
   res.innerHTML='';
   const seed=Math.floor(Math.random()*999999);
-  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(p+', cinematic film still')+'?width=1280&height=720&seed='+seed+'&nologo=true';
+  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(p+', '+style)+'?width='+W+'&height='+H+'&seed='+seed+'&nologo=true';
   const img=new Image(); img.crossOrigin='anonymous';
   img.onload=()=>{
-    const c=document.createElement('canvas');c.width=1280;c.height=720;
+    const c=document.createElement('canvas');c.width=W;c.height=H;
     const ctx=c.getContext('2d');
     const stream=c.captureStream(30);
-    let rec; try{rec=new MediaRecorder(stream,{mimeType:'video/webm'});}catch(e){rec=new MediaRecorder(stream);}
+    let rec; try{rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9',videoBitsPerSecond:8000000});}
+    catch(e){try{rec=new MediaRecorder(stream,{mimeType:'video/webm'});}catch(e2){rec=new MediaRecorder(stream);}}
     const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
     rec.onstop=()=>{
       const blob=new Blob(chunks,{type:'video/webm'});
       const v=document.createElement('video');v.controls=true;v.autoplay=true;v.loop=true;v.src=URL.createObjectURL(blob);
+      v.style.maxWidth='100%';v.style.borderRadius='18px';
       res.innerHTML='';res.appendChild(v);
-      const a=document.createElement('a');a.href=v.src;a.download='ai-video.webm';a.textContent='⬇️ Download video';
-      a.style.cssText='display:block;margin-top:12px;color:var(--gold);font-weight:700';
+      const a=document.createElement('a');a.href=v.src;a.download='jassica-ai-video.webm';a.textContent='⬇️ Download video';
+      a.style.cssText='display:block;margin-top:12px;color:var(--gold);font-weight:800;font-size:18px';
       res.appendChild(a);
       st.textContent='✅ Your video is ready!';btn.disabled=false;
     };
-    const t0=performance.now(),dur=6000;
+    const t0=performance.now();
     rec.start();
     (function frame(now){
-      const t=Math.min(1,(now-t0)/dur), z=1+t*0.35;
-      const w=1280*z,h=720*z;
-      ctx.drawImage(img,(1280-w)/2,(720-h)/2,w,h);
-      ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,640,1280,80);
-      ctx.fillStyle='#fff';ctx.font='bold 34px Segoe UI';ctx.textAlign='center';
-      ctx.fillText(p.slice(0,60),640,690);
+      const t=Math.min(1,(now-t0)/dur);
+      let z=1.15,x=0,y=0;
+      if(motion==='zoomin')z=1.05+t*0.4;
+      if(motion==='zoomout')z=1.45-t*0.4;
+      if(motion==='panleft'){z=1.3;x=(0.5-t)*W*0.18;}
+      if(motion==='panright'){z=1.3;x=(t-0.5)*W*0.18;}
+      const w=W*z,h=H*z;
+      ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+      ctx.drawImage(img,(W-w)/2+x,(H-h)/2+y,w,h);
+      // fade in/out
+      const fade=t<0.08?1-t/0.08:(t>0.92?(t-0.92)/0.08:0);
+      if(fade>0){ctx.fillStyle='rgba(0,0,0,'+fade+')';ctx.fillRect(0,0,W,H);}
+      if(caption){
+        ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,H-110,W,110);
+        ctx.fillStyle='#fff';ctx.font='bold '+Math.round(W*0.032)+'px Segoe UI';ctx.textAlign='center';
+        ctx.fillText(caption.slice(0,70),W/2,H-45);
+      }
       if(t<1)requestAnimationFrame(frame);else rec.stop();
     })(t0);
   };
