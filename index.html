@@ -64,7 +64,10 @@ main{padding:30px 34px 80px;max-width:1240px;width:100%;margin:0 auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:17px}
 .model-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:.2s}
 .model-card:hover{transform:translateY(-4px);border-color:var(--gold)}
-.model-card .thumb{height:148px;display:grid;place-items:center;font-size:52px;position:relative}
+.model-card .thumb{height:170px;display:grid;place-items:center;font-size:52px;position:relative;overflow:hidden;background:#000}
+.model-card .thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.model-card .thumb .tag{z-index:2}
+.model-card .thumb .play{position:absolute;right:11px;bottom:11px;z-index:2;background:rgba(0,0,0,.65);color:var(--gold);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px}
 .model-card .thumb .tag{position:absolute;top:11px;left:11px;background:rgba(0,0,0,.65);color:var(--gold);font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;letter-spacing:.6px}
 .model-card .body{padding:16px 18px 19px}
 .model-card h3{font-size:17px;margin-bottom:5px}
@@ -122,8 +125,11 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
     <button class="side-item" data-go="image"><span class="ic">🖼️</span>Image Generation</button>
     <button class="side-item" data-go="chat"><span class="ic">💬</span>AI Chat</button>
     <div class="side-h">Video Models</div>
-    <button class="side-item" data-model="fal-ai/kling-video/v1.6/standard/text-to-video"><span class="ic">🎥</span>Kling 1.6</button>
-    <button class="side-item" data-model="fal-ai/minimax/video-01"><span class="ic">🌊</span>MiniMax Video-01</button>
+    <button class="side-item" data-model="fal-ai/bytedance/seedance/v1/pro/text-to-video"><span class="ic">🌱</span>Seedance 1.0 Pro<span class="badge">TOP</span></button>
+    <button class="side-item" data-model="fal-ai/kling-video/v2.5-turbo/pro/text-to-video"><span class="ic">🎥</span>Kling 2.5 Turbo</button>
+    <button class="side-item" data-model="fal-ai/minimax/hailuo-02/standard/text-to-video"><span class="ic">🌊</span>Hailuo 02</button>
+    <button class="side-item" data-model="fal-ai/wan/v2.2-a14b/text-to-video"><span class="ic">🌀</span>Wan 2.2</button>
+    <button class="side-item" data-model="fal-ai/veo3"><span class="ic">👑</span>Veo 3</button>
     <button class="side-item" data-model="fal-ai/luma-dream-machine"><span class="ic">💫</span>Luma Dream Machine</button>
     <button class="side-item" data-go="video"><span class="ic">✨</span>Free Motion Video<span class="badge">FREE</span></button>
     <div class="side-h">Styles</div>
@@ -193,10 +199,14 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
       </div>
       <div class="row">
         <input id="apiKey" type="password" placeholder="🔑 Your fal.ai API key (optional — for real AI video model)">
-        <select id="apiModel" style="flex:0 0 230px">
-          <option value="fal-ai/kling-video/v1.6/standard/text-to-video">Kling 1.6 (fal.ai)</option>
-          <option value="fal-ai/minimax/video-01">MiniMax Video-01 (fal.ai)</option>
-          <option value="fal-ai/luma-dream-machine">Luma Dream Machine (fal.ai)</option>
+        <select id="apiModel" style="flex:0 0 250px">
+          <option value="fal-ai/bytedance/seedance/v1/pro/text-to-video">🌱 Seedance 1.0 Pro</option>
+          <option value="fal-ai/kling-video/v2.5-turbo/pro/text-to-video">🎥 Kling 2.5 Turbo Pro</option>
+          <option value="fal-ai/minimax/hailuo-02/standard/text-to-video">🌊 Hailuo 02 (MiniMax)</option>
+          <option value="fal-ai/wan/v2.2-a14b/text-to-video">🌀 Wan 2.2</option>
+          <option value="fal-ai/veo3">👑 Veo 3 (Google)</option>
+          <option value="fal-ai/luma-dream-machine">💫 Luma Dream Machine</option>
+          <option value="fal-ai/kling-video/v1.6/standard/text-to-video">Kling 1.6</option>
         </select>
       </div>
       <p class="sub" style="font-size:14px;margin-top:12px">🔒 Your API key stays only in your browser — never sent to us. Get a key at <a href="https://fal.ai" target="_blank" style="color:var(--gold);font-weight:800">fal.ai</a></p>
@@ -248,30 +258,44 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
     <section class="section" id="models">
       <div class="section-head"><h2>Video Models</h2><p>Pick a model, add your key, create</p></div>
       <div class="grid">
-        <div class="model-card" data-model="fal-ai/kling-video/v1.6/standard/text-to-video">
-          <div class="thumb t1">🎥<span class="tag">POPULAR</span></div>
-          <div class="body"><h3>Kling 1.6</h3><p>Realistic motion, expressive faces, cinematic scenes. Best for drama stories.</p></div>
+        <div class="model-card" data-model="fal-ai/bytedance/seedance/v1/pro/text-to-video">
+          <div class="thumb"><video autoplay muted loop playsinline preload="metadata" poster="https://image.pollinations.ai/prompt/a%20bride%20in%20golden%20wedding%20hall%20cinematic?width=640&height=400&seed=7&nologo=true"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4" type="video/mp4"></video><span class="tag">TOP #1</span><span class="play">▶</span></div>
+          <div class="body"><h3>Seedance 1.0 Pro</h3><p>ByteDance ka top model — smooth motion, cinematic quality, fast generation.</p></div>
         </div>
-        <div class="model-card" data-model="fal-ai/minimax/video-01">
-          <div class="thumb t2">🌊<span class="tag">SMOOTH</span></div>
-          <div class="body"><h3>MiniMax Video-01</h3><p>Smooth camera movement and rich detail for landscapes and action.</p></div>
+        <div class="model-card" data-model="fal-ai/kling-video/v2.5-turbo/pro/text-to-video">
+          <div class="thumb"><video autoplay muted loop playsinline preload="metadata" poster="https://image.pollinations.ai/prompt/woman%20crying%20emotional%20drama%20cinematic?width=640&height=400&seed=7&nologo=true"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4"></video><span class="tag">TOP</span><span class="play">▶</span></div>
+          <div class="body"><h3>Kling 2.5 Turbo Pro</h3><p>Realistic faces, expressive acting, drama scenes ke liye best.</p></div>
+        </div>
+        <div class="model-card" data-model="fal-ai/minimax/hailuo-02/standard/text-to-video">
+          <div class="thumb"><video autoplay muted loop playsinline preload="metadata" poster="https://image.pollinations.ai/prompt/ocean%20waves%20sunset%20cinematic?width=640&height=400&seed=7&nologo=true"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" type="video/mp4"></video><span class="tag">NEW</span><span class="play">▶</span></div>
+          <div class="body"><h3>Hailuo 02 (MiniMax)</h3><p>Physics aur camera movement mein zabardast, viral clips ke liye.</p></div>
+        </div>
+        <div class="model-card" data-model="fal-ai/wan/v2.2-a14b/text-to-video">
+          <div class="thumb"><video autoplay muted loop playsinline preload="metadata" poster="https://image.pollinations.ai/prompt/mexican%20bakery%20warm%20light?width=640&height=400&seed=7&nologo=true"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" type="video/mp4"></video><span class="tag">OPEN</span><span class="play">▶</span></div>
+          <div class="body"><h3>Wan 2.2</h3><p>Open model, khoobsurat detail aur natural motion.</p></div>
+        </div>
+        <div class="model-card" data-model="fal-ai/veo3">
+          <div class="thumb"><video autoplay muted loop playsinline preload="metadata" poster="https://image.pollinations.ai/prompt/queen%20golden%20palace%20dramatic?width=640&height=400&seed=7&nologo=true"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4" type="video/mp4"></video><span class="tag">PREMIUM</span><span class="play">▶</span></div>
+          <div class="body"><h3>Veo 3 (Google)</h3><p>Google ka sab se powerful model — awaz ke saath video.</p></div>
         </div>
         <div class="model-card" data-model="fal-ai/luma-dream-machine">
-          <div class="thumb t3">💫<span class="tag">DREAMY</span></div>
-          <div class="body"><h3>Luma Dream Machine</h3><p>Dreamy, artistic videos with beautiful light and atmosphere.</p></div>
+          <div class="thumb"><video autoplay muted loop playsinline preload="metadata" poster="https://image.pollinations.ai/prompt/stars%20over%20mountains%20night?width=640&height=400&seed=7&nologo=true"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4" type="video/mp4"></video><span class="tag">DREAMY</span><span class="play">▶</span></div>
+          <div class="body"><h3>Luma Dream Machine</h3><p>Dreamy light aur artistic atmosphere wale scenes.</p></div>
         </div>
         <div class="model-card" data-go="video">
-          <div class="thumb t4">✨<span class="tag">FREE</span></div>
+          <div class="thumb"><video autoplay muted loop playsinline preload="metadata"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4" type="video/mp4"></video><span class="tag">FREE</span><span class="play">▶</span></div>
           <div class="body"><h3>Free Motion Video</h3><p>No key needed. AI scene + zoom, pan, caption and fade — download instantly.</p></div>
         </div>
-        <div class="model-card" data-go="image">
-          <div class="thumb t5">🖼️<span class="tag">FREE</span></div>
-          <div class="body"><h3>Image Generation</h3><p>Thumbnails, posters and story art from a single sentence.</p></div>
-        </div>
-        <div class="model-card" data-go="chat">
-          <div class="thumb t6">💬<span class="tag">FREE</span></div>
-          <div class="body"><h3>AI Chat</h3><p>Scripts, stories, captions and viral title ideas in seconds.</p></div>
-        </div>
+      </div>
+    </section>
+
+    <section class="section" id="image-models">
+      <div class="section-head"><h2>Top Image Models</h2><p>API key baad mein — abhi free image generation chalti hai</p></div>
+      <div class="grid">
+        <div class="model-card" data-go="image"><div class="thumb"><img src="https://image.pollinations.ai/prompt/golden%20palace%20queen%20cinematic?width=640&height=400&seed=21&nologo=true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span class="tag">TOP</span></div><div class="body"><h3>Flux Pro</h3><p>Photo-realistic detail, thumbnails aur posters ke liye best.</p></div></div>
+        <div class="model-card" data-go="image"><div class="thumb"><img src="https://image.pollinations.ai/prompt/bride%20crying%20wedding%20hall?width=640&height=400&seed=22&nologo=true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span class="tag">GOOGLE</span></div><div class="body"><h3>Imagen 4</h3><p>Google ka image model — saaf colors, natural light.</p></div></div>
+        <div class="model-card" data-go="image"><div class="thumb"><img src="https://image.pollinations.ai/prompt/movie%20poster%20bold%20text%20drama?width=640&height=400&seed=23&nologo=true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span class="tag">TEXT</span></div><div class="body"><h3>Ideogram</h3><p>Image ke andar text likhne mein sab se best — posters ke liye.</p></div></div>
+        <div class="model-card" data-go="image"><div class="thumb"><img src="https://image.pollinations.ai/prompt/anime%20girl%20golden%20dress?width=640&height=400&seed=24&nologo=true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span class="tag">ART</span></div><div class="body"><h3>Recraft</h3><p>Illustration, logo aur design style artwork.</p></div></div>
       </div>
     </section>
 
