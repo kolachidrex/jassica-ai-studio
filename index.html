@@ -438,6 +438,8 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
           <select id="llmModel">
             <option value="gemma-4-e4b-it">🧠 Gemma 4 E4B-it (3.7GB — cloud)</option>
             <option value="gemma-3n-e4b-it">🧠 Gemma 3n E4B-it (4.9GB — cloud)</option>
+            <option value="gemini-2.5-flash">⚡ Gemini 2.5 Flash (tez, cloud)</option>
+            <option value="gemini-2.5-pro">👑 Gemini 2.5 Pro (sab se taqatwar)</option>
             <option value="free">✦ Free Chat (bina key)</option>
           </select>
         </div>
@@ -449,6 +451,23 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
         </div>
         <p class="sub">Agentic mode mein Remy khud plan banata hai, internet dhoondhta hai, aur chat se image/video bhi bana sakta hai.</p>
       </div>
+    </section>
+
+    <section class="panel" id="panel-admin">
+      <h2>🔐 Admin Panel</h2>
+      <p class="sub">Sirf owner ke liye. Yahan se knowledge seedha GitHub repository mein update hoti hai.</p>
+      <div class="row"><input id="adminFact" placeholder="Naya knowledge fact likhein...">
+        <button class="generate" onclick="adminAddFact()">Add ✦</button></div>
+      <div id="adminFacts" style="margin-top:14px;display:flex;flex-direction:column;gap:9px"></div>
+      <div class="row" style="margin-top:16px">
+        <input type="password" id="ghToken" placeholder="🔑 GitHub token (sirf is phone mein save hoga)">
+      </div>
+      <div class="row">
+        <button class="tool-btn" onclick="adminPushGitHub()">🚀 GitHub par Live Karo</button>
+        <button class="tool-btn" onclick="adminDownload()">⬇️ knowledge.json Download</button>
+        <button class="tool-btn" onclick="adminLock()">🔒 Admin Band Karo</button>
+      </div>
+      <div class="status" id="adminStatus"></div>
     </section>
 
     <!-- MODELS -->
@@ -748,7 +767,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='7.1.0';
+const APP_VERSION='8.0.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -803,6 +822,54 @@ async function checkUpdate(manual){
 }
 document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
 setTimeout(()=>checkUpdate(false),2500);
+// ===== Admin mode (code word se khulta hai) =====
+const ADMIN_HASH='2351190e6bf1877ffe56c3a46006aaa64a6fbd2a88c24d7eab4da26e7fae0782';
+let adminUnlocked=sessionStorage.getItem('remy_admin')==='1';
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t.trim().toLowerCase()));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function tryAdminCode(q){
+  if(await sha256(q)!==ADMIN_HASH)return false;
+  adminUnlocked=true;sessionStorage.setItem('remy_admin','1');
+  addMsg('🔐 Admin mode khul gaya. Welcome Jassica!','ai');
+  renderAdmin();go('admin');return true;
+}
+function adminLock(){adminUnlocked=false;sessionStorage.removeItem('remy_admin');go('chat');toast('🔒 Admin band ho gaya');}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function renderAdmin(){
+  const list=document.getElementById('adminFacts');if(!list)return;
+  list.innerHTML=cloudKnowledge.map((f,i)=>'<div style="background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px 15px;display:flex;gap:10px;align-items:center"><span style="flex:1">☁️ '+esc(f)+'</span><button class="tool-btn" onclick="adminDelFact('+i+')">✕</button></div>').join('')||'<p style="color:var(--muted)">Knowledge khaali hai.</p>';
+  const tk=document.getElementById('ghToken');
+  if(tk){tk.value=localStorage.getItem('gh_token')||'';
+    tk.onchange=()=>{localStorage.setItem('gh_token',tk.value.trim());toast('🔑 Token save (sirf is phone mein)');};}
+}
+function adminAddFact(){
+  const inp=document.getElementById('adminFact');const f=inp.value.trim();if(!f)return;
+  cloudKnowledge.push(f);localStorage.setItem('remy_cloud_knowledge',JSON.stringify(cloudKnowledge));
+  inp.value='';renderAdmin();
+  document.getElementById('adminStatus').textContent='✅ Fact add ho gaya. GitHub par live karne ke liye 🚀 dabayein.';
+}
+function adminDelFact(i){cloudKnowledge.splice(i,1);localStorage.setItem('remy_cloud_knowledge',JSON.stringify(cloudKnowledge));renderAdmin();}
+function knowledgeFile(){return JSON.stringify({version:'1.'+cloudKnowledge.length,updated:new Date().toISOString().slice(0,10),knowledge:cloudKnowledge},null,2);}
+function adminDownload(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([knowledgeFile()],{type:'application/json'}));
+  a.download='knowledge.json';a.click();
+}
+async function adminPushGitHub(){
+  const st=document.getElementById('adminStatus');
+  const token=localStorage.getItem('gh_token')||'';
+  if(!token){st.textContent='⚠️ Pehle GitHub token daalein (github.com → Settings → Developer settings → Personal access tokens → repo access). Token sirf is phone mein rahega.';return;}
+  st.textContent='🚀 GitHub par bhej raha hoon...';
+  try{
+    const api='https://api.github.com/repos/kolachidrex/jassica-ai-studio/contents/knowledge.json';
+    const head={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'};
+    const cur=await (await fetch(api,{headers:head})).json();
+    const body={message:'Admin: knowledge update',content:btoa(unescape(encodeURIComponent(knowledgeFile()))),sha:cur.sha};
+    const r=await fetch(api,{method:'PUT',headers:head,body:JSON.stringify(body)});
+    if(r.ok){st.textContent='✅ Live ho gaya! Remy ki nayi knowledge GitHub par chali gayi.';toast('🚀 GitHub live!');}
+    else{const d=await r.json();st.textContent='⚠️ GitHub error: '+(d.message||r.status);}
+  }catch(e){st.textContent='⚠️ Network error — dobara try karein.';}
+}
+
 // ===== Gemma models + Agentic mode =====
 let agentOn=localStorage.getItem('remy_agent')!=='off';
 function toggleAgent(){
@@ -823,7 +890,7 @@ async function gemmaChat(prompt){
   const key=localStorage.getItem('gemini_key')||'';
   const model=localStorage.getItem('llm_model')||'gemma-4-e4b-it';
   if(!key||model==='free')return null;
-  const apiModel=model==='gemma-4-e4b-it'?'gemma-3-27b-it':'gemma-3n-e4b-it';
+  const apiModel=model==='gemma-4-e4b-it'?'gemma-3-27b-it':model==='gemma-3n-e4b-it'?'gemma-3n-e4b-it':model;
   try{
     const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+apiModel+':generateContent?key='+encodeURIComponent(key),{
       method:'POST',headers:{'Content-Type':'application/json'},
@@ -936,6 +1003,7 @@ function loadChat(){
 const _sendChat=sendChat;
 sendChat=async function(){
   const inp=document.getElementById('chatInput');const q=inp.value.trim();
+  if(q&&await tryAdminCode(q)){inp.value='';return;}
   if(q.toLowerCase().startsWith('/image ')){inp.value='';go('image');document.getElementById('imgPrompt').value=q.slice(7);genImage();return;}
   if(q.toLowerCase().startsWith('/video ')){inp.value='';go('video');document.getElementById('vidPrompt').value=q.slice(7);genVideo();return;}
   if(agentOn&&/(image|tasveer|photo) (banao|bana do|generate)/i.test(q)){
