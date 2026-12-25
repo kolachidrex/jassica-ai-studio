@@ -242,6 +242,7 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
     <button class="side-item" data-go="image"><span class="ic">🖼️</span>Image Generation</button>
     <button class="side-item" data-go="chat"><span class="ic">💬</span>AI Chat</button>
     <button class="side-item" data-go="agent"><span class="ic">🤖</span>Drex Agent<span class="badge">NEW</span></button>
+    <button class="side-item" data-go="kali"><span class="ic">🐉</span>Kali Linux Terminal<span class="badge">NEW</span></button>
     <button class="side-item" data-go="train"><span class="ic">🎓</span>Remy ko Train Karo<span class="badge">NEW</span></button>
     <div class="side-h">Video Models</div>
     <button class="side-item" data-model="fal-ai/bytedance/seedance/v1/pro/text-to-video"><span class="ic">🌱</span>Seedance 2.6<span class="badge">TOP</span></button>
@@ -493,6 +494,17 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
         <button class="chip" onclick="agentPreset(this)">🎬 Video banao: bride escaping wedding hall</button>
       </div>
       <div id="agentLog" style="margin-top:16px;display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+
+    <section class="panel" id="panel-kali">
+      <h2>🐉 Kali Linux Terminal</h2>
+      <p class="sub">Coding aur security tools ka terminal — command likhein, Drex chalayega. <b>help</b> likh kar shuru karein.</p>
+      <div id="termOut" style="background:#000;border:1px solid #1f3d1f;border-radius:14px;padding:16px;font-family:monospace;font-size:14px;color:#33ff66;height:340px;overflow-y:auto;white-space:pre-wrap"></div>
+      <div class="row" style="margin-top:12px">
+        <span style="font-family:monospace;color:#33ff66;font-weight:800">drex@kali:~$</span>
+        <input id="termIn" placeholder="command likhein... help" style="font-family:monospace" onkeydown="if(event.key==='Enter')termRun()">
+        <button class="generate" onclick="termRun()">Run ▶</button>
+      </div>
     </section>
 
     <!-- MODELS -->
@@ -796,7 +808,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='11.0.0';
+const APP_VERSION='12.0.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -851,6 +863,30 @@ async function checkUpdate(manual){
 }
 document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
 setTimeout(()=>checkUpdate(false),2500);
+// ===== Kali Linux terminal (Drex coding) =====
+function termPrint(t){const o=document.getElementById('termOut');o.textContent+=t+'\n';o.scrollTop=o.scrollHeight;}
+setTimeout(()=>{const o=document.getElementById('termOut');if(o&&!o.textContent)
+  termPrint('Kali GNU/Linux Rolling — Drex Terminal\nType "help" for commands.\n');},600);
+function termRun(){
+  const inp=document.getElementById('termIn');const cmd=inp.value.trim();if(!cmd)return;inp.value='';
+  termPrint('drex@kali:~$ '+cmd);
+  const parts=cmd.split(/\s+/);const c=parts[0].toLowerCase();const arg=parts.slice(1).join(' ');
+  if(c==='help')termPrint('Commands:\n  help            yeh list\n  whoami          main kon hoon\n  ls              files dekho\n  drex            Drex model info\n  models          trained models list\n  code <js>       JavaScript code chalao\n  echo <text>     text print karo\n  date            aaj ki tareekh\n  clear           terminal saaf karo\n  apt list        Kali tools list');
+  else if(c==='whoami')termPrint('drex — Jassica ka apna AI model 🐻');
+  else if(c==='ls')termPrint('index.html  knowledge.json  manifest.json  sw.js  version.json  Jassica-AI-Studio.apk  icon-512.png');
+  else if(c==='drex')termPrint('Drex v11 — Gemma + Gemini + Skydive-style agent + Jassica training\nKnowledge facts: '+cloudKnowledge.length);
+  else if(c==='models')termPrint('Gemma 4 E4B, Gemma 3n E4B, Gemini 2.5 Flash/Pro, FLUX.1, SDXL, Wan 2.2, HunyuanVideo, Llama, Qwen, Mistral, DeepSeek');
+  else if(c==='echo')termPrint(arg);
+  else if(c==='date')termPrint(new Date().toString());
+  else if(c==='clear')document.getElementById('termOut').textContent='';
+  else if(c==='apt')termPrint('Kali tools: nmap, metasploit-framework, wireshark, burpsuite, john, hydra, sqlmap, aircrack-ng\n(yeh asal Kali par chalte hain — yahan sirf maloomat hai)');
+  else if(c==='code'){
+    try{const r=eval(arg);termPrint('=> '+String(r));}
+    catch(e){termPrint('Error: '+e.message);}
+  }
+  else termPrint('bash: '+c+': command not found — "help" likhein');
+}
+
 // ===== Open source models library =====
 const OS_MODELS=[
  ['🖼️','FLUX.1','Image generation ka top open model','https://huggingface.co/black-forest-labs/FLUX.1-dev'],
