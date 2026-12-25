@@ -163,6 +163,46 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
 .accent-dot.on{border-color:#fff}
 .toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%) translateY(20px);background:#23232b;color:#fff;border:1px solid var(--line);padding:12px 22px;border-radius:99px;font-weight:750;z-index:150;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%)}
+
+/* ===== Mobile-first app sizing ===== */
+@media(max-width:900px){
+  body{font-size:17px}
+  .topbar{padding:10px 14px;gap:10px}
+  .logo{font-size:17px}
+  .credits{padding:7px 11px;font-size:12px}
+  main{padding:18px 14px 110px}
+  .hero{padding:18px 0 4px}
+  .hero h1{font-size:34px}
+  .hero p{font-size:15px}
+  .promptbar{padding:13px;border-radius:19px}
+  .promptbar textarea{font-size:16px}
+  .generate{padding:13px 22px;font-size:16px}
+  .grid{grid-template-columns:1fr 1fr;gap:12px}
+  .model-card .thumb{height:118px}
+  .model-card .body{padding:12px 13px 15px}
+  .model-card h3{font-size:15px}
+  .model-card p{font-size:12.5px}
+  .gallery{grid-template-columns:1fr 1fr;gap:11px}
+  .g-item{height:132px}
+  .panel{padding:20px 16px;border-radius:19px}
+  input,select{font-size:16px;padding:14px}
+  .section{margin-top:36px}
+  .section-head h2{font-size:21px}
+  body.chat-mode main{padding:0 0 160px}
+  body.chat-mode #panel-chat{padding:0 12px}
+  body.chat-mode #chatTop{padding:14px 14px 2px}
+  .round-btn{width:52px;height:52px}
+  .remy-center .mascot-wrap img{width:104px;height:104px}
+  .msg{max-width:88%;font-size:16.5px;padding:13px 16px}
+  .suggest button{font-size:14.5px;padding:13px 15px}
+  #bottomNav button{font-size:14px!important;padding:9px 0!important}
+  #splash img{width:132px;height:132px}
+}
+@media(max-width:420px){
+  .grid{grid-template-columns:1fr}
+  .model-card .thumb{height:150px}
+  .gallery{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -201,6 +241,7 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
     <button class="side-item" data-go="video"><span class="ic">🎬</span>Video Generation<span class="badge">NEW</span></button>
     <button class="side-item" data-go="image"><span class="ic">🖼️</span>Image Generation</button>
     <button class="side-item" data-go="chat"><span class="ic">💬</span>AI Chat</button>
+    <button class="side-item" data-go="train"><span class="ic">🎓</span>Remy ko Train Karo<span class="badge">NEW</span></button>
     <div class="side-h">Video Models</div>
     <button class="side-item" data-model="fal-ai/bytedance/seedance/v1/pro/text-to-video"><span class="ic">🌱</span>Seedance 2.6<span class="badge">TOP</span></button>
     <button class="side-item" data-model="fal-ai/kling-video/v2.5-turbo/pro/text-to-video"><span class="ic">🎥</span>Kling 2.5 Turbo</button>
@@ -363,6 +404,30 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
       <p class="sub" style="color:var(--muted);margin-top:16px;line-height:1.6">Note: Free demo generations in models ki official websites par milti hain — wahan apna account bana kar login karein. Is website ke andar asal model chalane ke liye baad mein API key lagegi.</p>
     </section>
 
+    <section class="panel" id="panel-train">
+      <h2>🎓 Remy ko Train Karo</h2>
+      <p class="sub">Apne AI chatbot ko khud sikhao — naam, style aur facts yaad karwao. Remy har jawab mein yeh training istemal karega.</p>
+      <div class="row"><input id="trainName" placeholder="Aapka naam (Remy aapko is naam se bulaye)"></div>
+      <div class="row">
+        <select id="trainStyle">
+          <option value="Roman Urdu mein dostana andaz mein jawab do">Roman Urdu — Dostana</option>
+          <option value="English mein professional andaz mein jawab do">English — Professional</option>
+          <option value="Spanish mein jawab do">Spanish</option>
+          <option value="Urdu script mein jawab do">اردو — Urdu Script</option>
+        </select>
+      </div>
+      <div class="row"><input id="trainFact" placeholder="Ek fact sikhao... e.g. Meri series ka naam Lucía hai">
+        <button class="generate" onclick="addFact()">Sikhao ✦</button></div>
+      <div id="factList" style="margin-top:16px;display:flex;flex-direction:column;gap:9px"></div>
+      <div class="row">
+        <button class="tool-btn" onclick="exportTraining()">⬇️ Training Export</button>
+        <button class="tool-btn" onclick="document.getElementById('importFile').click()">⬆️ Training Import</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importTraining(event)">
+        <button class="tool-btn" onclick="clearTraining()">🗑️ Sab Bhool Jao</button>
+      </div>
+      <div class="status" id="trainStatus"></div>
+    </section>
+
     <!-- MODELS -->
     <section class="section" id="models">
       <div class="section-head"><h2>Video Models</h2><p>Pick a model, add your key, create</p></div>
@@ -492,7 +557,7 @@ async function sendChat(){
   addMsg(q,'user'); inp.value=''; btn.disabled=true;
   const wait=addMsg('','ai');wait.innerHTML='<span class="typing-dots"><span></span><span></span><span></span></span>';
   try{
-    const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(q+' (answer briefly and helpfully)'));
+    const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(trainingContext()+'Sawal: '+q+' (brief aur helpful jawab do)'));
     const t=await r.text();
     wait.textContent=t&&t.length>2?t:fallback(q);
   }catch(e){ wait.textContent=fallback(q); }
@@ -657,7 +722,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='6.0.0';
+const APP_VERSION='6.2.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -712,6 +777,47 @@ async function checkUpdate(manual){
 }
 document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
 setTimeout(()=>checkUpdate(false),2500);
+// ===== Remy Training =====
+function getTraining(){try{return JSON.parse(localStorage.getItem('remy_training')||'{"name":"","style":"","facts":[]}');}catch(e){return{name:'',style:'',facts:[]};}}
+function setTraining(t){localStorage.setItem('remy_training',JSON.stringify(t));renderFacts();}
+function renderFacts(){
+  const t=getTraining();const list=document.getElementById('factList');if(!list)return;
+  document.getElementById('trainName').value=t.name||'';
+  if(t.style)document.getElementById('trainStyle').value=t.style;
+  list.innerHTML=t.facts.length?t.facts.map((f,i)=>'<div style="background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px 15px;display:flex;gap:10px;align-items:center"><span style="flex:1">🧠 '+f+'</span><button class="tool-btn" onclick="delFact('+i+')">✕</button></div>').join('')
+    :'<p style="color:var(--muted)">Abhi koi fact nahi sikhaya. Upar likh kar Sikhao dabayein.</p>';
+}
+function addFact(){
+  const inp=document.getElementById('trainFact');const f=inp.value.trim();if(!f)return;
+  const t=getTraining();t.facts.push(f);setTraining(t);inp.value='';
+  document.getElementById('trainStatus').textContent='✅ Remy ne yaad kar liya: '+f;toast('🧠 Remy ne seekh liya!');
+}
+function delFact(i){const t=getTraining();t.facts.splice(i,1);setTraining(t);}
+function clearTraining(){setTraining({name:'',style:'',facts:[]});document.getElementById('trainStatus').textContent='🗑️ Training clear ho gayi.';}
+function exportTraining(){
+  const blob=new Blob([JSON.stringify(getTraining(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='remy-training.json';a.click();
+}
+function importTraining(e){
+  const file=e.target.files[0];if(!file)return;
+  file.text().then(txt=>{try{setTraining(JSON.parse(txt));toast('⬆️ Training import ho gayi');}catch(err){alert('File sahi nahi hai');}});
+}
+document.addEventListener('change',e=>{
+  if(e.target.id==='trainName'||e.target.id==='trainStyle'){
+    const t=getTraining();t.name=document.getElementById('trainName').value.trim();
+    t.style=document.getElementById('trainStyle').value;setTraining(t);
+    document.getElementById('trainStatus').textContent='✅ Save ho gaya — Remy ab aise hi jawab dega.';
+  }
+});
+renderFacts();
+function trainingContext(){
+  const t=getTraining();let c='';
+  if(t.name)c+='User ka naam '+t.name+' hai, usay naam se bulao. ';
+  if(t.style)c+=t.style+'. ';
+  if(t.facts.length)c+='Yeh facts yaad rakho: '+t.facts.join('; ')+'. ';
+  return c;
+}
+
 setTimeout(()=>document.getElementById('splash').classList.add('hide'),1400);
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
 function fmtTime(){return new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
