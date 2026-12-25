@@ -3,180 +3,351 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jassica AI Studio — Chat, Image & Video Generation</title>
-<meta name="description" content="Create with AI: chat, generate images and videos in one beautiful studio.">
+<title>Jassica AI Studio — Create Videos, Images & Chat with AI</title>
+<meta name="description" content="Jassica AI Studio: generate cinematic videos, stunning images and chat with AI.">
 <style>
-:root{--bg:#0a0a0f;--panel:#14141d;--panel2:#1c1c28;--gold:#f3d27a;--gold2:#d4a017;--text:#f5f1e6;--muted:#a9a294;--line:#2a2a3a}
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-body{background:radial-gradient(1000px 500px at 80% -10%,#2a2110,transparent),var(--bg);color:var(--text);min-height:100vh}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,10,15,.9);backdrop-filter:blur(8px);z-index:10}
-.logo{font-size:24px;font-weight:800}.logo span{color:var(--gold)}
-nav a{color:var(--muted);text-decoration:none;margin-left:22px;font-weight:600}nav a:hover{color:var(--gold)}
-.hero{text-align:center;padding:70px 5% 40px}
-.hero h1{font-size:clamp(34px,6vw,64px);line-height:1.1}.hero h1 span{background:linear-gradient(90deg,var(--gold),#fff2c9);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--muted);max-width:640px;margin:18px auto;font-size:18px}
-.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 5%}
-.tab{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:13px 28px;border-radius:999px;cursor:pointer;font-size:16px;font-weight:700}
-.tab.active{background:linear-gradient(90deg,var(--gold2),var(--gold));color:#141005;border-color:transparent}
-main{max-width:980px;margin:0 auto;padding:0 5% 70px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;display:none}
-.card.active{display:block}
-.card h2{margin-bottom:6px}.card .sub{color:var(--muted);margin-bottom:18px}
-#chatBox{height:340px;overflow-y:auto;background:var(--panel2);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:82%;padding:12px 16px;border-radius:16px;line-height:1.5;white-space:pre-wrap}
-.msg.user{align-self:flex-end;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#141005;border-bottom-right-radius:4px}
-.msg.ai{align-self:flex-start;background:#262637;border-bottom-left-radius:4px}
-.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-input,textarea,select{flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px 16px;font-size:16px;outline:none}
-input:focus,textarea:focus{border-color:var(--gold)}
-button.go{background:linear-gradient(90deg,var(--gold2),var(--gold));color:#141005;border:none;padding:14px 30px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer}
-button.go:disabled{opacity:.5;cursor:wait}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+:root{--bg:#08080c;--panel:#101018;--panel2:#171724;--card:#14141f;--line:#23232f;--gold:#f3d27a;--gold2:#d4a017;--text:#f5f1e6;--muted:#9a958a;--radius:18px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter','Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#2c2c3c;border-radius:9px}
+
+/* ===== TOP BAR ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:26px;padding:13px 26px;background:rgba(8,8,12,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900;letter-spacing:.3px}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center;color:#141005;font-size:18px}
+.logo span{color:var(--gold)}
+.topnav{display:flex;gap:6px;margin-left:8px}
+.topnav button{background:none;border:none;color:var(--muted);font-size:15px;font-weight:700;padding:9px 15px;border-radius:11px;cursor:pointer}
+.topnav button:hover{color:var(--text);background:var(--panel2)}
+.topnav button.active{color:#141005;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.topright{margin-left:auto;display:flex;align-items:center;gap:12px}
+.credits{border:1px solid var(--line);background:var(--panel);padding:8px 15px;border-radius:999px;font-weight:800;color:var(--gold);font-size:14px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#8a6410);display:grid;place-items:center;font-weight:900;color:#141005}
+
+/* ===== LAYOUT ===== */
+.layout{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - 61px)}
+.sidebar{border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:61px;height:calc(100vh - 61px);overflow-y:auto}
+.side-h{color:var(--muted);font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;margin:18px 10px 9px}
+.side-h:first-child{margin-top:0}
+.side-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:none;color:var(--text);font-size:15px;font-weight:650;padding:11px 12px;border-radius:12px;cursor:pointer}
+.side-item:hover{background:var(--panel2)}
+.side-item.active{background:linear-gradient(90deg,rgba(212,160,23,.22),rgba(243,210,122,.08));color:var(--gold)}
+.side-item .ic{width:22px;text-align:center}
+.badge{margin-left:auto;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#141005;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px}
+main{padding:30px 34px 80px;max-width:1240px;width:100%;margin:0 auto}
+
+/* ===== HERO PROMPT ===== */
+.hero{text-align:center;padding:34px 0 8px}
+.hero .pill{display:inline-block;border:1px solid var(--line);background:var(--panel);color:var(--gold);font-weight:800;font-size:13px;padding:7px 16px;border-radius:999px;margin-bottom:18px}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.08;font-weight:900}
+.hero h1 span{background:linear-gradient(90deg,var(--gold2),var(--gold),#fff2c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:17px;margin:14px auto 0;max-width:620px;line-height:1.6}
+.promptbar{margin:30px auto 0;max-width:880px;background:var(--panel);border:1px solid #33334a;border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(243,210,122,.06)}
+.promptbar textarea{width:100%;background:none;border:none;outline:none;color:var(--text);font-size:17px;resize:none;min-height:52px;line-height:1.5}
+.promptbar textarea::placeholder{color:#6d6a61}
+.prompt-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.tool-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px 15px;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer}
+.tool-btn:hover{border-color:var(--gold);color:var(--gold)}
+.tool-btn.on{background:linear-gradient(90deg,var(--gold2),var(--gold));color:#141005;border-color:transparent}
+.generate{margin-left:auto;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#141005;border:none;padding:12px 30px;border-radius:13px;font-size:16px;font-weight:900;cursor:pointer}
+.generate:disabled{opacity:.5;cursor:wait}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px auto 0;max-width:880px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:8px 15px;border-radius:999px;cursor:pointer;font-size:14px}
 .chip:hover{color:var(--gold);border-color:var(--gold)}
-#imgResult,#vidResult{margin-top:20px;text-align:center}
-#imgResult img{max-width:100%;border-radius:18px;border:1px solid var(--line)}
-#vidResult video{max-width:100%;border-radius:18px;border:1px solid var(--line)}
-.status{color:var(--gold);margin-top:14px;min-height:22px;text-align:center}
-.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;max-width:980px;margin:0 auto;padding:0 5% 70px}
-.feat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
-.feat h3{color:var(--gold);margin-bottom:8px}.feat p{color:var(--muted);line-height:1.6}
-footer{text-align:center;color:var(--muted);padding:34px 5%;border-top:1px solid var(--line)}
-@media(max-width:640px){nav{display:none}.msg{max-width:92%}}
+
+/* ===== SECTIONS / CARDS ===== */
+.section{margin-top:52px}
+.section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
+.section-head h2{font-size:25px;font-weight:900}
+.section-head p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:17px}
+.model-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:.2s}
+.model-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.model-card .thumb{height:148px;display:grid;place-items:center;font-size:52px;position:relative}
+.model-card .thumb .tag{position:absolute;top:11px;left:11px;background:rgba(0,0,0,.65);color:var(--gold);font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;letter-spacing:.6px}
+.model-card .body{padding:16px 18px 19px}
+.model-card h3{font-size:17px;margin-bottom:5px}
+.model-card p{color:var(--muted);font-size:14px;line-height:1.55}
+.t1{background:linear-gradient(135deg,#3a2a08,#141005)} .t2{background:linear-gradient(135deg,#2c1030,#12081c)}
+.t3{background:linear-gradient(135deg,#0d2b33,#071418)} .t4{background:linear-gradient(135deg,#33150d,#1a0a06)}
+.t5{background:linear-gradient(135deg,#14260f,#0a1407)} .t6{background:linear-gradient(135deg,#26260f,#141408)}
+
+/* ===== STUDIO PANELS ===== */
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px;margin-top:34px}
+.panel.active{display:block}
+.panel h2{font-size:24px;font-weight:900}
+.panel .sub{color:var(--muted);margin:7px 0 20px;line-height:1.6}
+.row{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}
+input,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:13px;padding:13px 15px;font-size:15px;outline:none;flex:1;min-width:170px}
+input:focus,select:focus{border-color:var(--gold)}
+#chatBox{height:350px;overflow-y:auto;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:82%;padding:12px 16px;border-radius:16px;line-height:1.55;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#141005;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:#232334;border-bottom-left-radius:4px}
+.status{color:var(--gold);margin-top:15px;min-height:22px;text-align:center;font-weight:700}
+.result{margin-top:18px;text-align:center}
+.result img,.result video{max-width:100%;border-radius:18px;border:1px solid var(--line)}
+.dl{display:block;margin-top:13px;color:var(--gold);font-weight:900;font-size:17px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:15px}
+.g-item{border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative;cursor:pointer;height:170px}
+.g-item img{width:100%;height:100%;object-fit:cover;display:block;transition:.3s}
+.g-item:hover img{transform:scale(1.07)}
+.g-item .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 11px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:13px;font-weight:700}
+footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:34px 20px;margin-top:20px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{display:none}.topnav{display:none}main{padding:22px 17px 70px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">Jassica <span>AI Studio</span></div>
-  <nav><a href="#studio">Studio</a><a href="#features">Features</a><a href="#studio">Create</a></nav>
+
+<header class="topbar">
+  <div class="logo"><div class="mark">✦</div>Jassica <span>AI Studio</span></div>
+  <nav class="topnav">
+    <button class="active" data-go="home">Explore</button>
+    <button data-go="video">Video</button>
+    <button data-go="image">Image</button>
+    <button data-go="chat">Chat</button>
+  </nav>
+  <div class="topright">
+    <div class="credits">✦ Free Studio</div>
+    <div class="avatar">J</div>
+  </div>
 </header>
 
-<section class="hero">
-  <h1>Chat. Create Images.<br><span>Generate Videos.</span></h1>
-  <p>One beautiful AI studio for everything — ask anything, turn words into stunning images, and bring your ideas to life as video.</p>
-</section>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-h">Create</div>
+    <button class="side-item active" data-go="home"><span class="ic">🏠</span>Explore</button>
+    <button class="side-item" data-go="video"><span class="ic">🎬</span>Video Generation<span class="badge">NEW</span></button>
+    <button class="side-item" data-go="image"><span class="ic">🖼️</span>Image Generation</button>
+    <button class="side-item" data-go="chat"><span class="ic">💬</span>AI Chat</button>
+    <div class="side-h">Video Models</div>
+    <button class="side-item" data-model="fal-ai/kling-video/v1.6/standard/text-to-video"><span class="ic">🎥</span>Kling 1.6</button>
+    <button class="side-item" data-model="fal-ai/minimax/video-01"><span class="ic">🌊</span>MiniMax Video-01</button>
+    <button class="side-item" data-model="fal-ai/luma-dream-machine"><span class="ic">💫</span>Luma Dream Machine</button>
+    <button class="side-item" data-go="video"><span class="ic">✨</span>Free Motion Video<span class="badge">FREE</span></button>
+    <div class="side-h">Styles</div>
+    <button class="side-item" data-style="cinematic film still, dramatic light"><span class="ic">🎞️</span>Cinematic</button>
+    <button class="side-item" data-style="telenovela drama scene, emotional, warm light"><span class="ic">💔</span>Telenovela Drama</button>
+    <button class="side-item" data-style="anime style, vibrant colors"><span class="ic">🌸</span>Anime</button>
+    <button class="side-item" data-style="dark moody, neon lights, night"><span class="ic">🌙</span>Dark / Neon</button>
+  </aside>
 
-<div class="tabs" id="studio">
-  <button class="tab active" data-tab="chat">💬 AI Chat</button>
-  <button class="tab" data-tab="image">🖼️ Image Generation</button>
-  <button class="tab" data-tab="video">🎬 Video Generation</button>
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="pill">✦ NEW — REAL AI VIDEO MODELS WITH YOUR OWN KEY</div>
+      <h1>Create cinematic videos<br><span>from just words</span></h1>
+      <p>Describe any scene. Jassica AI Studio turns it into a moving video, a stunning image, or a full story — in seconds.</p>
+
+      <div class="promptbar">
+        <textarea id="heroPrompt" placeholder="Describe your scene... e.g. a bride crying in a golden wedding hall, cinematic light, slow zoom"></textarea>
+        <div class="prompt-row">
+          <button class="tool-btn on" id="modeVideo">🎬 Video</button>
+          <button class="tool-btn" id="modeImage">🖼️ Image</button>
+          <button class="tool-btn" id="modeChat">💬 Chat</button>
+          <button class="generate" id="heroBtn">Generate ✦</button>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip" onclick="heroChip(this)">a bride escaping her wedding at night, tears, cinematic</span>
+        <span class="chip" onclick="heroChip(this)">ocean waves at golden sunset, slow motion</span>
+        <span class="chip" onclick="heroChip(this)">a queen in a golden palace, dramatic light</span>
+        <span class="chip" onclick="heroChip(this)">rain falling on a city street, neon lights</span>
+      </div>
+    </section>
+
+    <!-- VIDEO PANEL -->
+    <section class="panel" id="panel-video">
+      <h2>🎬 Video Generation</h2>
+      <p class="sub">Choose a model, style and motion. With your own fal.ai API key, real AI models (Kling, MiniMax, Luma) create the video. Without a key, free motion video works instantly.</p>
+      <div class="row"><input id="vidPrompt" placeholder="Describe your video scene..."></div>
+      <div class="row">
+        <select id="vidStyle">
+          <option value="cinematic film still, dramatic light">🎥 Cinematic</option>
+          <option value="telenovela drama scene, emotional, warm light">💔 Telenovela Drama</option>
+          <option value="anime style, vibrant colors">🌸 Anime</option>
+          <option value="realistic photo, natural light">📷 Realistic</option>
+          <option value="dark moody, neon lights, night">🌙 Dark / Neon</option>
+        </select>
+        <select id="vidMotion">
+          <option value="zoomin">🔍 Zoom In</option>
+          <option value="zoomout">🔭 Zoom Out</option>
+          <option value="panleft">⬅️ Pan Left</option>
+          <option value="panright">➡️ Pan Right</option>
+        </select>
+        <select id="vidDur" style="flex:0 0 140px">
+          <option value="5000">5 seconds</option>
+          <option value="8000" selected>8 seconds</option>
+          <option value="10000">10 seconds</option>
+        </select>
+        <select id="vidSize" style="flex:0 0 160px">
+          <option value="1280x720">Wide 16:9</option>
+          <option value="720x1280">Vertical 9:16</option>
+          <option value="1024x1024">Square 1:1</option>
+        </select>
+      </div>
+      <div class="row">
+        <input id="vidCaption" placeholder="Caption text on video (optional)">
+        <button class="generate" id="vidBtn" onclick="genVideo()">Generate Video ✦</button>
+      </div>
+      <div class="row">
+        <input id="apiKey" type="password" placeholder="🔑 Your fal.ai API key (optional — for real AI video model)">
+        <select id="apiModel" style="flex:0 0 230px">
+          <option value="fal-ai/kling-video/v1.6/standard/text-to-video">Kling 1.6 (fal.ai)</option>
+          <option value="fal-ai/minimax/video-01">MiniMax Video-01 (fal.ai)</option>
+          <option value="fal-ai/luma-dream-machine">Luma Dream Machine (fal.ai)</option>
+        </select>
+      </div>
+      <p class="sub" style="font-size:14px;margin-top:12px">🔒 Your API key stays only in your browser — never sent to us. Get a key at <a href="https://fal.ai" target="_blank" style="color:var(--gold);font-weight:800">fal.ai</a></p>
+      <div class="status" id="vidStatus"></div>
+      <div class="result" id="vidResult"></div>
+    </section>
+
+    <!-- IMAGE PANEL -->
+    <section class="panel" id="panel-image">
+      <h2>🖼️ Image Generation</h2>
+      <p class="sub">Turn any sentence into artwork — thumbnails, posters, story scenes and more.</p>
+      <div class="row">
+        <input id="imgPrompt" placeholder="Describe your image...">
+        <select id="imgSize" style="flex:0 0 170px">
+          <option value="1280x720">Wide 16:9</option>
+          <option value="1024x1024">Square 1:1</option>
+          <option value="720x1280">Vertical 9:16</option>
+        </select>
+        <button class="generate" id="imgBtn" onclick="genImage()">Generate ✦</button>
+      </div>
+      <div class="chips" style="justify-content:flex-start">
+        <span class="chip" onclick="quickImg(this)">golden palace at sunset, cinematic</span>
+        <span class="chip" onclick="quickImg(this)">cute cat astronaut in space</span>
+        <span class="chip" onclick="quickImg(this)">Mexican bakery, warm morning light</span>
+      </div>
+      <div class="status" id="imgStatus"></div>
+      <div class="result" id="imgResult"></div>
+    </section>
+
+    <!-- CHAT PANEL -->
+    <section class="panel" id="panel-chat">
+      <h2>💬 AI Chat</h2>
+      <p class="sub">Stories, scripts, captions, titles and ideas — ask anything.</p>
+      <div id="chatBox">
+        <div class="msg ai">Hello! I am your AI assistant. Ask me for a story, a video script, a caption, or any idea — I am here to create with you. ✨</div>
+      </div>
+      <div class="row">
+        <input id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="generate" id="chatBtn" onclick="sendChat()">Send</button>
+      </div>
+      <div class="chips" style="justify-content:flex-start">
+        <span class="chip" onclick="quickChat(this)">Write a short sad story</span>
+        <span class="chip" onclick="quickChat(this)">Give me a YouTube title idea</span>
+        <span class="chip" onclick="quickChat(this)">Write a motivational quote</span>
+      </div>
+    </section>
+
+    <!-- MODELS -->
+    <section class="section" id="models">
+      <div class="section-head"><h2>Video Models</h2><p>Pick a model, add your key, create</p></div>
+      <div class="grid">
+        <div class="model-card" data-model="fal-ai/kling-video/v1.6/standard/text-to-video">
+          <div class="thumb t1">🎥<span class="tag">POPULAR</span></div>
+          <div class="body"><h3>Kling 1.6</h3><p>Realistic motion, expressive faces, cinematic scenes. Best for drama stories.</p></div>
+        </div>
+        <div class="model-card" data-model="fal-ai/minimax/video-01">
+          <div class="thumb t2">🌊<span class="tag">SMOOTH</span></div>
+          <div class="body"><h3>MiniMax Video-01</h3><p>Smooth camera movement and rich detail for landscapes and action.</p></div>
+        </div>
+        <div class="model-card" data-model="fal-ai/luma-dream-machine">
+          <div class="thumb t3">💫<span class="tag">DREAMY</span></div>
+          <div class="body"><h3>Luma Dream Machine</h3><p>Dreamy, artistic videos with beautiful light and atmosphere.</p></div>
+        </div>
+        <div class="model-card" data-go="video">
+          <div class="thumb t4">✨<span class="tag">FREE</span></div>
+          <div class="body"><h3>Free Motion Video</h3><p>No key needed. AI scene + zoom, pan, caption and fade — download instantly.</p></div>
+        </div>
+        <div class="model-card" data-go="image">
+          <div class="thumb t5">🖼️<span class="tag">FREE</span></div>
+          <div class="body"><h3>Image Generation</h3><p>Thumbnails, posters and story art from a single sentence.</p></div>
+        </div>
+        <div class="model-card" data-go="chat">
+          <div class="thumb t6">💬<span class="tag">FREE</span></div>
+          <div class="body"><h3>AI Chat</h3><p>Scripts, stories, captions and viral title ideas in seconds.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="section">
+      <div class="section-head"><h2>Community Creations</h2><p>Tap any scene to recreate it</p></div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <footer>© 2026 Jassica AI Studio — Create. Imagine. Shine. ✦</footer>
+  </main>
 </div>
 
-<main>
-  <!-- CHAT -->
-  <section class="card active" id="card-chat">
-    <h2>AI Chat</h2>
-    <p class="sub">Ask anything — stories, scripts, ideas, captions and more.</p>
-    <div id="chatBox">
-      <div class="msg ai">Hello! I am your AI assistant. Ask me for a story, a video script, a caption, or any idea — I am here to create with you. ✨</div>
-    </div>
-    <div class="row">
-      <input id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter')sendChat()">
-      <button class="go" id="chatBtn" onclick="sendChat()">Send</button>
-    </div>
-    <div class="chips">
-      <span class="chip" onclick="quickChat(this)">Write a short sad story</span>
-      <span class="chip" onclick="quickChat(this)">Give me a YouTube title idea</span>
-      <span class="chip" onclick="quickChat(this)">Write a motivational quote</span>
-    </div>
-  </section>
-
-  <!-- IMAGE -->
-  <section class="card" id="card-image">
-    <h2>Image Generation</h2>
-    <p class="sub">Describe any image and AI will create it for you.</p>
-    <div class="row">
-      <input id="imgPrompt" placeholder="e.g. a bride crying in a wedding hall, cinematic light">
-      <select id="imgSize" style="flex:0 0 170px">
-        <option value="1280x720">Wide 16:9</option>
-        <option value="1024x1024">Square 1:1</option>
-        <option value="720x1280">Vertical 9:16</option>
-      </select>
-      <button class="go" id="imgBtn" onclick="genImage()">Generate</button>
-    </div>
-    <div class="chips">
-      <span class="chip" onclick="quickImg(this)">golden palace at sunset, cinematic</span>
-      <span class="chip" onclick="quickImg(this)">cute cat astronaut in space</span>
-      <span class="chip" onclick="quickImg(this)">Mexican bakery, warm morning light</span>
-    </div>
-    <div class="status" id="imgStatus"></div>
-    <div id="imgResult"></div>
-  </section>
-
-  <!-- VIDEO -->
-  <section class="card" id="card-video">
-    <h2>🎬 Video Generation Tool</h2>
-    <p class="sub">Describe a scene, choose style and motion — AI creates a moving video you can download.</p>
-    <div class="row">
-      <input id="vidPrompt" placeholder="e.g. a bride crying in a wedding hall, cinematic">
-    </div>
-    <div class="row">
-      <select id="vidStyle" style="flex:1">
-        <option value="cinematic film still, dramatic light">🎥 Cinematic</option>
-        <option value="telenovela drama scene, emotional, warm light">💔 Telenovela Drama</option>
-        <option value="anime style, vibrant colors">🌸 Anime</option>
-        <option value="realistic photo, natural light">📷 Realistic</option>
-        <option value="dark moody, neon lights, night">🌙 Dark / Neon</option>
-      </select>
-      <select id="vidMotion" style="flex:1">
-        <option value="zoomin">🔍 Zoom In</option>
-        <option value="zoomout">🔭 Zoom Out</option>
-        <option value="panleft">⬅️ Pan Left</option>
-        <option value="panright">➡️ Pan Right</option>
-      </select>
-      <select id="vidDur" style="flex:0 0 130px">
-        <option value="5000">5 seconds</option>
-        <option value="8000" selected>8 seconds</option>
-        <option value="10000">10 seconds</option>
-      </select>
-      <select id="vidSize" style="flex:0 0 150px">
-        <option value="1280x720">Wide 16:9</option>
-        <option value="720x1280">Vertical 9:16</option>
-        <option value="1024x1024">Square 1:1</option>
-      </select>
-    </div>
-    <div class="row">
-      <input id="vidCaption" placeholder="Caption text on video (optional)">
-      <button class="go" id="vidBtn" onclick="genVideo()">🎬 Generate Video</button>
-    </div>
-    <div class="chips">
-      <span class="chip" onclick="quickVid(this)">ocean waves at golden sunset</span>
-      <span class="chip" onclick="quickVid(this)">rain falling on a city street at night</span>
-      <span class="chip" onclick="quickVid(this)">a bride escaping her wedding, tears</span>
-      <span class="chip" onclick="quickVid(this)">stars moving over mountains</span>
-    </div>
-    <div class="row">
-      <input id="apiKey" type="password" placeholder="🔑 Your fal.ai API key (optional — for real AI video model)">
-      <select id="apiModel" style="flex:0 0 210px">
-        <option value="fal-ai/kling-video/v1.6/standard/text-to-video">Kling 1.6 (fal.ai)</option>
-        <option value="fal-ai/minimax/video-01">MiniMax Video-01 (fal.ai)</option>
-        <option value="fal-ai/luma-dream-machine">Luma Dream Machine (fal.ai)</option>
-      </select>
-    </div>
-    <p class="sub" style="font-size:14px">🔒 Your API key stays only in your browser (local storage) — it is never sent to us. No key? The free motion video still works. Get a key at <a href="https://fal.ai" target="_blank" style="color:var(--gold)">fal.ai</a></p>
-    <div class="status" id="vidStatus"></div>
-    <div id="vidResult"></div>
-  </section>
-</main>
-
-<section class="features" id="features">
-  <div class="feat"><h3>💬 Smart Chat</h3><p>Stories, scripts, captions, titles and ideas — in seconds, in your language.</p></div>
-  <div class="feat"><h3>🖼️ Stunning Images</h3><p>Turn any sentence into artwork for videos, thumbnails and social media.</p></div>
-  <div class="feat"><h3>🎬 Moving Videos</h3><p>Bring scenes to life with motion, zoom and cinematic effects.</p></div>
-</section>
-
-<footer>© 2026 Jassica AI Studio — Create. Imagine. Shine. ✨</footer>
-
 <script>
-// Tabs
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));
-  t.classList.add('active');
-  document.getElementById('card-'+t.dataset.tab).classList.add('active');
+// ---------- Navigation ----------
+let mode='video';
+function go(where){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===where));
+  if(where!=='home'){
+    document.getElementById('panel-'+where).classList.add('active');
+    setMode(where);
+    document.getElementById('panel-'+where).scrollIntoView({behavior:'smooth',block:'start'});
+  }else{
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+document.querySelectorAll('[data-model]').forEach(b=>b.addEventListener('click',()=>{
+  go('video');
+  document.getElementById('apiModel').value=b.dataset.model;
+  document.getElementById('vidStatus').textContent='Model selected — add your fal.ai API key, write a prompt and Generate.';
+}));
+document.querySelectorAll('[data-style]').forEach(b=>b.addEventListener('click',()=>{
+  go('video');
+  document.getElementById('vidStyle').value=b.dataset.style;
+}));
+
+// ---------- Hero prompt ----------
+function setMode(m){
+  mode=m;
+  ['Video','Image','Chat'].forEach(x=>document.getElementById('mode'+x).classList.toggle('on',x.toLowerCase()===m));
+}
+document.getElementById('modeVideo').onclick=()=>setMode('video');
+document.getElementById('modeImage').onclick=()=>setMode('image');
+document.getElementById('modeChat').onclick=()=>setMode('chat');
+function heroChip(el){document.getElementById('heroPrompt').value=el.textContent;heroGenerate();}
+function heroGenerate(){
+  const p=document.getElementById('heroPrompt').value.trim();
+  if(!p){document.getElementById('heroPrompt').focus();return;}
+  if(mode==='video'){go('video');document.getElementById('vidPrompt').value=p;genVideo();}
+  else if(mode==='image'){go('image');document.getElementById('imgPrompt').value=p;genImage();}
+  else{go('chat');document.getElementById('chatInput').value=p;sendChat();}
+}
+document.getElementById('heroBtn').onclick=heroGenerate;
+
+// ---------- Gallery ----------
+const scenes=[
+ ['a bride crying in a golden wedding hall, cinematic','Bride in the Hall'],
+ ['a queen in a golden palace, dramatic light','Golden Queen'],
+ ['ocean waves at sunset, cinematic','Golden Ocean'],
+ ['a woman in red dress in rainy city neon','Neon Rain'],
+ ['mexican bakery morning warm light, cakes','The Bakery'],
+ ['stars over mountains night sky','Mountain Stars'],
+ ['a man kneeling begging forgiveness, drama','Forgiveness'],
+ ['hotel hall celebration golden lights','The Celebration']
+];
+const gal=document.getElementById('gallery');
+scenes.forEach(([p,cap],i)=>{
+  const d=document.createElement('div');d.className='g-item';
+  d.innerHTML='<img loading="lazy" src="https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=640&height=420&seed='+(100+i)+'&nologo=true" alt="'+cap+'"><div class="cap">'+cap+'</div>';
+  d.onclick=()=>{document.getElementById('heroPrompt').value=p;setMode('video');window.scrollTo({top:0,behavior:'smooth'});};
+  gal.appendChild(d);
 });
 
-// ---- AI CHAT (free text API with smart fallback) ----
+// ---------- AI Chat ----------
 const chatBox=document.getElementById('chatBox');
 function addMsg(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chatBox.appendChild(d);chatBox.scrollTop=chatBox.scrollHeight;return d;}
 function quickChat(el){document.getElementById('chatInput').value=el.textContent;sendChat();}
@@ -197,61 +368,56 @@ function fallback(q){
   if(q.includes('story'))return 'Once there was a girl who escaped a false wedding ten minutes before signing, and discovered her freedom was worth more than gold. That night changed her destiny forever.';
   if(q.includes('title'))return 'Here is a title idea: "She Escaped Her Wedding 10 Minutes Before Signing... And Discovered The Truth!"';
   if(q.includes('quote')||q.includes('motiv'))return '"Speak to yourself like a winner, because your mind believes what you repeat."';
-  return 'Great question! Here is my answer: start with a clear idea, keep it simple, and create step by step. Tell me more and I will help you build it.';
+  return 'Great question! Start with a clear idea, keep it simple, and create step by step. Tell me more and I will help you build it.';
 }
 
-// ---- IMAGE GENERATION ----
+// ---------- Image ----------
 function quickImg(el){document.getElementById('imgPrompt').value=el.textContent;genImage();}
 function genImage(){
   const p=document.getElementById('imgPrompt').value.trim();
   const st=document.getElementById('imgStatus'),res=document.getElementById('imgResult'),btn=document.getElementById('imgBtn');
   if(!p){st.textContent='Please write an image prompt first.';return;}
   const [w,h]=document.getElementById('imgSize').value.split('x');
-  btn.disabled=true; st.textContent='🎨 Creating your image... please wait';
-  res.innerHTML='';
+  btn.disabled=true; st.textContent='🎨 Creating your image... please wait'; res.innerHTML='';
   const seed=Math.floor(Math.random()*999999);
-  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width='+w+'&height='+h+'&seed='+seed+'&nologo=true';
   const img=new Image();
   img.onload=()=>{st.textContent='✅ Your image is ready! Right-click / long-press to save.';res.appendChild(img);btn.disabled=false;};
   img.onerror=()=>{st.textContent='⚠️ Image failed, please try again.';btn.disabled=false;};
-  img.src=url;
+  img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width='+w+'&height='+h+'&seed='+seed+'&nologo=true';
 }
 
-// ---- VIDEO GENERATION (animated scene from generated image) ----
-function quickVid(el){document.getElementById('vidPrompt').value=el.textContent;genVideo();}
-// API key saved only in this browser
+// ---------- Video ----------
 const _k=document.getElementById('apiKey');
-if(_k){_k.value=localStorage.getItem('fal_api_key')||'';
-_k.addEventListener('change',()=>localStorage.setItem('fal_api_key',_k.value.trim()));}
+_k.value=localStorage.getItem('fal_api_key')||'';
+_k.addEventListener('change',()=>localStorage.setItem('fal_api_key',_k.value.trim()));
+function quickVid(el){document.getElementById('vidPrompt').value=el.textContent;genVideo();}
 async function genRealVideo(p,st,res,btn){
   const key=document.getElementById('apiKey').value.trim();
   const model=document.getElementById('apiModel').value;
   const dur=document.getElementById('vidDur').value==='5000'?'5':'10';
+  const size=document.getElementById('vidSize').value;
   st.textContent='🎬 Real AI model is generating your video... this can take 1-3 minutes';
   try{
     const r=await fetch('https://queue.fal.run/'+model,{method:'POST',
       headers:{'Authorization':'Key '+key,'Content-Type':'application/json'},
-      body:JSON.stringify({prompt:p,duration:dur,aspect_ratio:document.getElementById('vidSize').value==='720x1280'?'9:16':(document.getElementById('vidSize').value==='1024x1024'?'1:1':'16:9')})});
+      body:JSON.stringify({prompt:p,duration:dur,aspect_ratio:size==='720x1280'?'9:16':(size==='1024x1024'?'1:1':'16:9')})});
     if(!r.ok)throw new Error('API error '+r.status+' — check your key / balance');
     const job=await r.json();
-    const statusUrl=job.status_url, responseUrl=job.response_url;
     while(true){
       await new Promise(x=>setTimeout(x,5000));
-      const sr=await fetch(statusUrl,{headers:{'Authorization':'Key '+key}});
+      const sr=await fetch(job.status_url,{headers:{'Authorization':'Key '+key}});
       const sj=await sr.json();
       st.textContent='🎬 Generating... status: '+(sj.status||'working');
       if(sj.status==='COMPLETED')break;
       if(sj.status==='FAILED')throw new Error('Generation failed on model side');
     }
-    const rr=await fetch(responseUrl,{headers:{'Authorization':'Key '+key}});
+    const rr=await fetch(job.response_url,{headers:{'Authorization':'Key '+key}});
     const rj=await rr.json();
     const url=(rj.video&&rj.video.url)||(rj.videos&&rj.videos[0]&&rj.videos[0].url);
     if(!url)throw new Error('No video URL in response');
     const v=document.createElement('video');v.controls=true;v.autoplay=true;v.loop=true;v.src=url;
-    v.style.maxWidth='100%';v.style.borderRadius='18px';
     res.innerHTML='';res.appendChild(v);
-    const a=document.createElement('a');a.href=url;a.download='ai-video.mp4';a.target='_blank';a.textContent='⬇️ Download video';
-    a.style.cssText='display:block;margin-top:12px;color:var(--gold);font-weight:800;font-size:18px';
+    const a=document.createElement('a');a.href=url;a.target='_blank';a.className='dl';a.textContent='⬇️ Download video';
     res.appendChild(a);
     st.textContent='✅ Real AI video is ready!';
   }catch(e){ st.textContent='⚠️ '+e.message; }
@@ -261,17 +427,15 @@ function genVideo(){
   const p=document.getElementById('vidPrompt').value.trim();
   const st=document.getElementById('vidStatus'),res=document.getElementById('vidResult'),btn=document.getElementById('vidBtn');
   if(!p){st.textContent='Please write a video prompt first.';return;}
+  btn.disabled=true;
+  if(document.getElementById('apiKey').value.trim()){genRealVideo(p,st,res,btn);return;}
   const style=document.getElementById('vidStyle').value;
   const motion=document.getElementById('vidMotion').value;
   const dur=+document.getElementById('vidDur').value;
   const caption=document.getElementById('vidCaption').value.trim();
   const [W,H]=document.getElementById('vidSize').value.split('x').map(Number);
-  btn.disabled=true;
-  if(document.getElementById('apiKey').value.trim()){ genRealVideo(p,st,res,btn); return; }
-  st.textContent='🎬 Creating your video... please wait';
-  res.innerHTML='';
+  st.textContent='🎬 Creating your video... please wait'; res.innerHTML='';
   const seed=Math.floor(Math.random()*999999);
-  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(p+', '+style)+'?width='+W+'&height='+H+'&seed='+seed+'&nologo=true';
   const img=new Image(); img.crossOrigin='anonymous';
   img.onload=()=>{
     const c=document.createElement('canvas');c.width=W;c.height=H;
@@ -283,15 +447,12 @@ function genVideo(){
     rec.onstop=()=>{
       const blob=new Blob(chunks,{type:'video/webm'});
       const v=document.createElement('video');v.controls=true;v.autoplay=true;v.loop=true;v.src=URL.createObjectURL(blob);
-      v.style.maxWidth='100%';v.style.borderRadius='18px';
       res.innerHTML='';res.appendChild(v);
-      const a=document.createElement('a');a.href=v.src;a.download='jassica-ai-video.webm';a.textContent='⬇️ Download video';
-      a.style.cssText='display:block;margin-top:12px;color:var(--gold);font-weight:800;font-size:18px';
+      const a=document.createElement('a');a.href=v.src;a.download='jassica-ai-video.webm';a.className='dl';a.textContent='⬇️ Download video';
       res.appendChild(a);
       st.textContent='✅ Your video is ready!';btn.disabled=false;
     };
-    const t0=performance.now();
-    rec.start();
+    const t0=performance.now(); rec.start();
     (function frame(now){
       const t=Math.min(1,(now-t0)/dur);
       let z=1.15,x=0,y=0;
@@ -302,7 +463,6 @@ function genVideo(){
       const w=W*z,h=H*z;
       ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
       ctx.drawImage(img,(W-w)/2+x,(H-h)/2+y,w,h);
-      // fade in/out
       const fade=t<0.08?1-t/0.08:(t>0.92?(t-0.92)/0.08:0);
       if(fade>0){ctx.fillStyle='rgba(0,0,0,'+fade+')';ctx.fillRect(0,0,W,H);}
       if(caption){
@@ -314,7 +474,7 @@ function genVideo(){
     })(t0);
   };
   img.onerror=()=>{st.textContent='⚠️ Video failed, please try again.';btn.disabled=false;};
-  img.src=url;
+  img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p+', '+style)+'?width='+W+'&height='+H+'&seed='+seed+'&nologo=true';
 }
 </script>
 </body>
