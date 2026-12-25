@@ -145,6 +145,15 @@ footer{text-align:center;color:var(--muted);padding:34px 5%;border-top:1px solid
       <span class="chip" onclick="quickVid(this)">a bride escaping her wedding, tears</span>
       <span class="chip" onclick="quickVid(this)">stars moving over mountains</span>
     </div>
+    <div class="row">
+      <input id="apiKey" type="password" placeholder="🔑 Your fal.ai API key (optional — for real AI video model)">
+      <select id="apiModel" style="flex:0 0 210px">
+        <option value="fal-ai/kling-video/v1.6/standard/text-to-video">Kling 1.6 (fal.ai)</option>
+        <option value="fal-ai/minimax/video-01">MiniMax Video-01 (fal.ai)</option>
+        <option value="fal-ai/luma-dream-machine">Luma Dream Machine (fal.ai)</option>
+      </select>
+    </div>
+    <p class="sub" style="font-size:14px">🔒 Your API key stays only in your browser (local storage) — it is never sent to us. No key? The free motion video still works. Get a key at <a href="https://fal.ai" target="_blank" style="color:var(--gold)">fal.ai</a></p>
     <div class="status" id="vidStatus"></div>
     <div id="vidResult"></div>
   </section>
@@ -210,6 +219,44 @@ function genImage(){
 
 // ---- VIDEO GENERATION (animated scene from generated image) ----
 function quickVid(el){document.getElementById('vidPrompt').value=el.textContent;genVideo();}
+// API key saved only in this browser
+const _k=document.getElementById('apiKey');
+if(_k){_k.value=localStorage.getItem('fal_api_key')||'';
+_k.addEventListener('change',()=>localStorage.setItem('fal_api_key',_k.value.trim()));}
+async function genRealVideo(p,st,res,btn){
+  const key=document.getElementById('apiKey').value.trim();
+  const model=document.getElementById('apiModel').value;
+  const dur=document.getElementById('vidDur').value==='5000'?'5':'10';
+  st.textContent='🎬 Real AI model is generating your video... this can take 1-3 minutes';
+  try{
+    const r=await fetch('https://queue.fal.run/'+model,{method:'POST',
+      headers:{'Authorization':'Key '+key,'Content-Type':'application/json'},
+      body:JSON.stringify({prompt:p,duration:dur,aspect_ratio:document.getElementById('vidSize').value==='720x1280'?'9:16':(document.getElementById('vidSize').value==='1024x1024'?'1:1':'16:9')})});
+    if(!r.ok)throw new Error('API error '+r.status+' — check your key / balance');
+    const job=await r.json();
+    const statusUrl=job.status_url, responseUrl=job.response_url;
+    while(true){
+      await new Promise(x=>setTimeout(x,5000));
+      const sr=await fetch(statusUrl,{headers:{'Authorization':'Key '+key}});
+      const sj=await sr.json();
+      st.textContent='🎬 Generating... status: '+(sj.status||'working');
+      if(sj.status==='COMPLETED')break;
+      if(sj.status==='FAILED')throw new Error('Generation failed on model side');
+    }
+    const rr=await fetch(responseUrl,{headers:{'Authorization':'Key '+key}});
+    const rj=await rr.json();
+    const url=(rj.video&&rj.video.url)||(rj.videos&&rj.videos[0]&&rj.videos[0].url);
+    if(!url)throw new Error('No video URL in response');
+    const v=document.createElement('video');v.controls=true;v.autoplay=true;v.loop=true;v.src=url;
+    v.style.maxWidth='100%';v.style.borderRadius='18px';
+    res.innerHTML='';res.appendChild(v);
+    const a=document.createElement('a');a.href=url;a.download='ai-video.mp4';a.target='_blank';a.textContent='⬇️ Download video';
+    a.style.cssText='display:block;margin-top:12px;color:var(--gold);font-weight:800;font-size:18px';
+    res.appendChild(a);
+    st.textContent='✅ Real AI video is ready!';
+  }catch(e){ st.textContent='⚠️ '+e.message; }
+  btn.disabled=false;
+}
 function genVideo(){
   const p=document.getElementById('vidPrompt').value.trim();
   const st=document.getElementById('vidStatus'),res=document.getElementById('vidResult'),btn=document.getElementById('vidBtn');
@@ -219,7 +266,9 @@ function genVideo(){
   const dur=+document.getElementById('vidDur').value;
   const caption=document.getElementById('vidCaption').value.trim();
   const [W,H]=document.getElementById('vidSize').value.split('x').map(Number);
-  btn.disabled=true; st.textContent='🎬 Creating your video... please wait';
+  btn.disabled=true;
+  if(document.getElementById('apiKey').value.trim()){ genRealVideo(p,st,res,btn); return; }
+  st.textContent='🎬 Creating your video... please wait';
   res.innerHTML='';
   const seed=Math.floor(Math.random()*999999);
   const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(p+', '+style)+'?width='+W+'&height='+H+'&seed='+seed+'&nologo=true';
