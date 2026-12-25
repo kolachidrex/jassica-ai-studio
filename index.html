@@ -125,7 +125,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
     <button class="side-item" data-go="image"><span class="ic">🖼️</span>Image Generation</button>
     <button class="side-item" data-go="chat"><span class="ic">💬</span>AI Chat</button>
     <div class="side-h">Video Models</div>
-    <button class="side-item" data-model="fal-ai/bytedance/seedance/v1/pro/text-to-video"><span class="ic">🌱</span>Seedance 1.0 Pro<span class="badge">TOP</span></button>
+    <button class="side-item" data-model="fal-ai/bytedance/seedance/v1/pro/text-to-video"><span class="ic">🌱</span>Seedance 2.6<span class="badge">TOP</span></button>
     <button class="side-item" data-model="fal-ai/kling-video/v2.5-turbo/pro/text-to-video"><span class="ic">🎥</span>Kling 2.5 Turbo</button>
     <button class="side-item" data-model="fal-ai/minimax/hailuo-02/standard/text-to-video"><span class="ic">🌊</span>Hailuo 02</button>
     <button class="side-item" data-model="fal-ai/wan/v2.2-a14b/text-to-video"><span class="ic">🌀</span>Wan 2.2</button>
@@ -200,7 +200,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
       <div class="row">
         <input id="apiKey" type="password" placeholder="🔑 Your fal.ai API key (optional — for real AI video model)">
         <select id="apiModel" style="flex:0 0 250px">
-          <option value="fal-ai/bytedance/seedance/v1/pro/text-to-video">🌱 Seedance 1.0 Pro</option>
+          <option value="fal-ai/bytedance/seedance/v1/pro/text-to-video">🌱 Seedance 2.6</option>
           <option value="fal-ai/kling-video/v2.5-turbo/pro/text-to-video">🎥 Kling 2.5 Turbo Pro</option>
           <option value="fal-ai/minimax/hailuo-02/standard/text-to-video">🌊 Hailuo 02 (MiniMax)</option>
           <option value="fal-ai/wan/v2.2-a14b/text-to-video">🌀 Wan 2.2</option>
@@ -254,13 +254,36 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
       </div>
     </section>
 
+    <section class="section" id="free-demos">
+      <div class="section-head"><h2>🎁 Free Demo Generations</h2><p>Official sites par free credits — account bana kar 1-2 videos free try karein</p></div>
+      <div class="grid">
+        <div class="model-card" onclick="window.open('https://dreamina.capcut.com','_blank')">
+          <div class="thumb"><video autoplay muted loop playsinline preload="metadata"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4" type="video/mp4"></video><span class="tag">FREE DEMO</span><span class="play">▶</span></div>
+          <div class="body"><h3>Seedance 2.5 / 2.6 — Dreamina</h3><p>ByteDance ki official Dreamina site par roz free credits milte hain. Seedance 2.6 select karke free demo video banayein.</p><p style="color:var(--gold);font-weight:900;margin-top:9px">Try Free Demo ↗</p></div>
+        </div>
+        <div class="model-card" onclick="window.open('https://hailuoai.video','_blank')">
+          <div class="thumb"><video autoplay muted loop playsinline preload="metadata"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" type="video/mp4"></video><span class="tag">FREE TRIAL</span><span class="play">▶</span></div>
+          <div class="body"><h3>Hailuo (MiniMax) — Free Trial</h3><p>Naye account par trial credits milte hain. Hailuo model se 1-2 videos free try karein (watermark ho sakta hai).</p><p style="color:var(--gold);font-weight:900;margin-top:9px">Try Free Demo ↗</p></div>
+        </div>
+        <div class="model-card" onclick="window.open('https://wan.video','_blank')">
+          <div class="thumb"><video autoplay muted loop playsinline preload="metadata"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" type="video/mp4"></video><span class="tag">FREE DEMO</span><span class="play">▶</span></div>
+          <div class="body"><h3>Wan 2.2 — Free Demo</h3><p>Alibaba Wan ki official site par free generations try karein. Open model hai, quality zabardast.</p><p style="color:var(--gold);font-weight:900;margin-top:9px">Try Free Demo ↗</p></div>
+        </div>
+        <div class="model-card" onclick="window.open('https://labs.google/fx/tools/flow','_blank')">
+          <div class="thumb"><video autoplay muted loop playsinline preload="metadata"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4"></video><span class="tag">50 FREE / DAY</span><span class="play">▶</span></div>
+          <div class="body"><h3>Veo — Google Flow</h3><p>Roz 50 free credits, taqreeban 5 moving clips daily. Pakistan mein supported hai.</p><p style="color:var(--gold);font-weight:900;margin-top:9px">Try Free Demo ↗</p></div>
+        </div>
+      </div>
+      <p class="sub" style="color:var(--muted);margin-top:16px;line-height:1.6">Note: Free demo generations in models ki official websites par milti hain — wahan apna account bana kar login karein. Is website ke andar asal model chalane ke liye baad mein API key lagegi.</p>
+    </section>
+
     <!-- MODELS -->
     <section class="section" id="models">
       <div class="section-head"><h2>Video Models</h2><p>Pick a model, add your key, create</p></div>
       <div class="grid">
         <div class="model-card" data-model="fal-ai/bytedance/seedance/v1/pro/text-to-video">
           <div class="thumb"><video autoplay muted loop playsinline preload="metadata" poster="https://image.pollinations.ai/prompt/a%20bride%20in%20golden%20wedding%20hall%20cinematic?width=640&height=400&seed=7&nologo=true"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4" type="video/mp4"></video><span class="tag">TOP #1</span><span class="play">▶</span></div>
-          <div class="body"><h3>Seedance 1.0 Pro</h3><p>ByteDance ka top model — smooth motion, cinematic quality, fast generation.</p></div>
+          <div class="body"><h3>Seedance 2.6</h3><p>ByteDance ka top model — smooth motion, cinematic quality, fast generation.</p></div>
         </div>
         <div class="model-card" data-model="fal-ai/kling-video/v2.5-turbo/pro/text-to-video">
           <div class="thumb"><video autoplay muted loop playsinline preload="metadata" poster="https://image.pollinations.ai/prompt/woman%20crying%20emotional%20drama%20cinematic?width=640&height=400&seed=7&nologo=true"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4"></video><span class="tag">TOP</span><span class="play">▶</span></div>
