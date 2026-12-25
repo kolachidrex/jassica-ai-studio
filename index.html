@@ -546,7 +546,11 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
       <div class="gallery" id="gallery"></div>
     </section>
 
-    <footer>© 2026 Jassica AI Studio — Create. Imagine. Shine. ✦</footer>
+      <section class="section" id="opensource">
+      <div class="section-head"><h2>🌐 Open Source Models Library</h2><span>Hugging Face / GitHub</span></div>
+      <div class="grid" id="osGrid"></div>
+    </section>
+  <footer>© 2026 Jassica AI Studio — Create. Imagine. Shine. ✦</footer>
   </main>
 </div>
 
@@ -792,7 +796,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='10.1.0';
+const APP_VERSION='11.0.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -847,6 +851,26 @@ async function checkUpdate(manual){
 }
 document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
 setTimeout(()=>checkUpdate(false),2500);
+// ===== Open source models library =====
+const OS_MODELS=[
+ ['🖼️','FLUX.1','Image generation ka top open model','https://huggingface.co/black-forest-labs/FLUX.1-dev'],
+ ['🖼️','Stable Diffusion XL','Classic bulk image generator','https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0'],
+ ['🖼️','Stable Diffusion 3.5','Naya image model, text bhi sahi likhta hai','https://huggingface.co/stabilityai/stable-diffusion-3.5-large'],
+ ['🎬','Wan 2.2','Open video generation, Alibaba','https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B'],
+ ['🎬','HunyuanVideo','Tencent ka open video model','https://huggingface.co/tencent/HunyuanVideo'],
+ ['🎬','LTX-Video','Tez video generation','https://huggingface.co/Lightricks/LTX-Video'],
+ ['🎬','CogVideoX','Text se video, open source','https://huggingface.co/THUDM/CogVideoX-5b'],
+ ['🧠','Llama','Meta ka open LLM','https://huggingface.co/meta-llama'],
+ ['🧠','Qwen','Alibaba ka taqatwar open LLM','https://huggingface.co/Qwen'],
+ ['🧠','Mistral','Europe ka tez open LLM','https://huggingface.co/mistralai'],
+ ['🧠','DeepSeek','Coding aur reasoning mein top','https://huggingface.co/deepseek-ai'],
+ ['🧠','Gemma','Google ka open LLM, Drex ki bunyad','https://huggingface.co/google'],
+];
+setTimeout(()=>{
+  const g=document.getElementById('osGrid');if(!g)return;
+  g.innerHTML=OS_MODELS.map(m=>'<a class="model-card" href="'+m[3]+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="body"><h3>'+m[0]+' '+m[1]+'</h3><p>'+m[2]+'</p><p style="color:var(--gold);font-weight:800">Hugging Face par dekho ↗</p></div></a>').join('');
+},500);
+
 // ===== Drex Agent: task performing =====
 function agentPreset(el){document.getElementById('agentTask').value=el.textContent.replace(/^\S+ /,'');runAgent();}
 function agentStep(icon,text){

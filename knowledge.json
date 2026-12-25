@@ -1,5 +1,5 @@
 {
- "version": "3.0",
+ "version": "4.0",
  "updated": "2026-12-25",
  "knowledge": [
   "Jassica ek YouTube creator hai jo Spanish microdrama series banati hai.",
@@ -25,6 +25,11 @@
   "Drex har task mein Observe, Plan, Approve, Act, Verify ka loop chalata hai.",
   "Drex screen par har step dikhata hai taaki Jassica dekh sake kaam kahan tak pohancha.",
   "Drex voice se bhi kaam sun sakta hai aur bol kar jawab de sakta hai.",
-  "Open-source computer-use agents ki tarah Drex tools chalata hai: cloud browsing, coding, image, video."
+  "Open-source computer-use agents ki tarah Drex tools chalata hai: cloud browsing, coding, image, video.",
+  "Open-source image models: FLUX.1, Stable Diffusion XL, Stable Diffusion 3.5, HunyuanImage — Hugging Face par available hain.",
+  "Open-source video models: Wan 2.2, HunyuanVideo, LTX-Video, CogVideoX, Mochi — Hugging Face aur GitHub par hain.",
+  "Open-source LLM models: Llama, Qwen, Mistral, DeepSeek, Gemma — chhote version phone/PC par, bare version server par chalte hain.",
+  "Drex in models ki maloomat rakhta hai aur sahi kaam ke liye sahi model suggest karta hai.",
+  "Bulk generation ke liye Drex ek prompt se kai images/videos ki list bana sakta hai."
  ]
 }
