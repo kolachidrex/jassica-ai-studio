@@ -500,6 +500,11 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
       <h2>🐉 Kali Linux Terminal</h2>
       <p class="sub">Coding aur security tools ka terminal — command likhein, Drex chalayega. <b>help</b> likh kar shuru karein.</p>
       <div id="termOut" style="background:#000;border:1px solid #1f3d1f;border-radius:14px;padding:16px;font-family:monospace;font-size:14px;color:#33ff66;height:340px;overflow-y:auto;white-space:pre-wrap"></div>
+      <div class="chips" style="margin-top:14px">
+        <a class="chip" href="https://colab.research.google.com" target="_blank" rel="noopener" style="text-decoration:none">☁️ Google Colab — asal Linux terminal free</a>
+        <a class="chip" href="https://github.com/codespaces" target="_blank" rel="noopener" style="text-decoration:none">☁️ GitHub Codespaces — cloud coding</a>
+        <a class="chip" href="https://www.kali.org/get-kali/" target="_blank" rel="noopener" style="text-decoration:none">🐉 Asal Kali Linux download</a>
+      </div>
       <div class="row" style="margin-top:12px">
         <span style="font-family:monospace;color:#33ff66;font-weight:800">drex@kali:~$</span>
         <input id="termIn" placeholder="command likhein... help" style="font-family:monospace" onkeydown="if(event.key==='Enter')termRun()">
@@ -808,7 +813,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='12.0.0';
+const APP_VERSION='12.1.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
