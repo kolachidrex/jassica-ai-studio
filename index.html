@@ -265,6 +265,7 @@ img,video{ content-visibility:auto; }
     <button class="side-item" data-go="image"><span class="ic">🖼️</span>Image Generation</button>
     <button class="side-item" data-go="chat"><span class="ic">💬</span>AI Chat</button>
     <button class="side-item" data-go="agent"><span class="ic">🤖</span>Drex Agent<span class="badge">NEW</span></button>
+    <button class="side-item" data-go="browser"><span class="ic">🌐</span>Cloud Browser<span class="badge">NEW</span></button>
     <button class="side-item" data-go="kali"><span class="ic">🐉</span>Kali Linux Terminal<span class="badge">NEW</span></button>
     <button class="side-item" data-go="train"><span class="ic">🎓</span>Remy ko Train Karo<span class="badge">NEW</span></button>
     <div class="side-h">Video Models</div>
@@ -533,6 +534,24 @@ img,video{ content-visibility:auto; }
         <input id="termIn" placeholder="command likhein... help" style="font-family:monospace" onkeydown="if(event.key==='Enter')termRun()">
         <button class="generate" onclick="termRun()">Run ▶</button>
       </div>
+    </section>
+
+    <section class="panel" id="panel-browser">
+      <h2>🌐 Cloud Browser — Multi Window</h2>
+      <p class="sub">Ek saath kai windows kholein, har window mein alag website/task. Address likh kar <b>+ Window</b> dabayein.</p>
+      <div class="row">
+        <input id="winUrl" placeholder="Website address — masalan wikipedia.org" onkeydown="if(event.key==='Enter')addWindow()">
+        <button class="generate" onclick="addWindow()">+ Window</button>
+      </div>
+      <div class="chips" style="margin-top:12px">
+        <button class="chip" onclick="quickWindow('https://en.wikipedia.org')">Wikipedia</button>
+        <button class="chip" onclick="quickWindow('https://github.com/kolachidrex/jassica-ai-studio')">Meri Repository</button>
+        <button class="chip" onclick="quickWindow('https://colab.research.google.com')">Google Colab</button>
+        <button class="chip" onclick="quickWindow('https://www.google.com/search?igu=1&q=Lucia+microdrama')">Google Search</button>
+      </div>
+      <div id="winTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"></div>
+      <div id="winArea" style="margin-top:10px"></div>
+      <p class="sub" style="margin-top:12px">Note: kuch websites (YouTube, Facebook) security ki wajah se window ke andar nahi khulti — un ke liye window par <b>↗</b> dabayein, alag tab mein khul jayegi.</p>
     </section>
 
     <!-- MODELS -->
@@ -850,7 +869,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='14.0.0';
+const APP_VERSION='15.0.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -905,6 +924,38 @@ async function checkUpdate(manual){
 }
 document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
 setTimeout(()=>checkUpdate(false),2500);
+// ===== Cloud Browser: multiple windows =====
+let wins=[],winSeq=0,activeWin=null;
+function quickWindow(u){document.getElementById('winUrl').value=u;addWindow();}
+function addWindow(){
+  let u=document.getElementById('winUrl').value.trim();
+  if(!u)return;
+  if(!/^https?:\/\//i.test(u))u='https://'+u;
+  const id=++winSeq;
+  wins.push({id,url:u});
+  document.getElementById('winUrl').value='';
+  renderWins(id);
+}
+function closeWindow(id){
+  wins=wins.filter(w=>w.id!==id);
+  renderWins(wins.length?wins[wins.length-1].id:null);
+}
+function renderWins(active){
+  activeWin=active;
+  const tabs=document.getElementById('winTabs'),area=document.getElementById('winArea');
+  tabs.innerHTML=wins.map(w=>{
+    let host=w.url;try{host=new URL(w.url).hostname;}catch(e){}
+    const on=w.id===active;
+    return '<span style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;'
+      +(on?'background:linear-gradient(135deg,#f3d27a,#d4a017);color:#141005':'background:#17171f;color:#cfc9b8;border:1px solid rgba(243,210,122,.2)')
+      +'" onclick="renderWins('+w.id+')">'+host
+      +' <a href="'+w.url+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:none" onclick="event.stopPropagation()">↗</a>'
+      +' <b onclick="event.stopPropagation();closeWindow('+w.id+')">✕</b></span>';
+  }).join('')||'<span style="color:var(--muted);font-size:14px">Abhi koi window nahi — upar address likh kar + Window dabayein.</span>';
+  const w=wins.find(x=>x.id===active);
+  area.innerHTML=w?'<iframe src="'+w.url+'" style="width:100%;height:520px;border:1px solid rgba(243,210,122,.25);border-radius:16px;background:#fff" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>':'';
+}
+
 // ===== Kali Linux terminal (Drex coding) =====
 function termPrint(t){const o=document.getElementById('termOut');o.textContent+=t+'\n';o.scrollTop=o.scrollHeight;}
 setTimeout(()=>{const o=document.getElementById('termOut');if(o&&!o.textContent)
