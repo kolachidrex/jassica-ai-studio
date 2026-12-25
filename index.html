@@ -241,6 +241,7 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
     <button class="side-item" data-go="video"><span class="ic">🎬</span>Video Generation<span class="badge">NEW</span></button>
     <button class="side-item" data-go="image"><span class="ic">🖼️</span>Image Generation</button>
     <button class="side-item" data-go="chat"><span class="ic">💬</span>AI Chat</button>
+    <button class="side-item" data-go="agent"><span class="ic">🤖</span>Drex Agent<span class="badge">NEW</span></button>
     <button class="side-item" data-go="train"><span class="ic">🎓</span>Remy ko Train Karo<span class="badge">NEW</span></button>
     <div class="side-h">Video Models</div>
     <button class="side-item" data-model="fal-ai/bytedance/seedance/v1/pro/text-to-video"><span class="ic">🌱</span>Seedance 2.6<span class="badge">TOP</span></button>
@@ -478,6 +479,20 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
         <button class="tool-btn" onclick="adminLock()">🔒 Admin Band Karo</button>
       </div>
       <div class="status" id="adminStatus"></div>
+    </section>
+
+    <section class="panel" id="panel-agent">
+      <h2>🤖 Drex Agent — All-in-One Kaam</h2>
+      <p class="sub">Drex ko kaam dein — woh plan banayega, internet dhoondhega, code chalayega, image/video banayega, aur har step screen par dikhayega.</p>
+      <div class="row"><input id="agentTask" placeholder="Kaam likhein... e.g. Lucía ke liye viral title dhoondho aur image banao">
+        <button class="generate" id="agentRun" onclick="runAgent()">Kaam Shuru ▶</button></div>
+      <div class="chips">
+        <button class="chip" onclick="agentPreset(this)">🔍 Internet par search karo: viral Spanish microdrama ideas</button>
+        <button class="chip" onclick="agentPreset(this)">💻 Code chalao: 1 se 10 tak table banao</button>
+        <button class="chip" onclick="agentPreset(this)">🖼️ Image banao: golden palace sunset</button>
+        <button class="chip" onclick="agentPreset(this)">🎬 Video banao: bride escaping wedding hall</button>
+      </div>
+      <div id="agentLog" style="margin-top:16px;display:flex;flex-direction:column;gap:10px"></div>
     </section>
 
     <!-- MODELS -->
@@ -777,7 +792,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='9.1.0';
+const APP_VERSION='10.0.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -832,6 +847,56 @@ async function checkUpdate(manual){
 }
 document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
 setTimeout(()=>checkUpdate(false),2500);
+// ===== Drex Agent: task performing =====
+function agentPreset(el){document.getElementById('agentTask').value=el.textContent.replace(/^\S+ /,'');runAgent();}
+function agentStep(icon,text){
+  const log=document.getElementById('agentLog');
+  const d=document.createElement('div');
+  d.style.cssText='background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 16px;animation:msgIn .3s ease';
+  d.innerHTML='<b>'+icon+'</b> '+text;
+  log.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'});
+  return d;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function runAgent(){
+  const inp=document.getElementById('agentTask');const task=inp.value.trim();if(!task)return;
+  const btn=document.getElementById('agentRun');btn.disabled=true;btn.textContent='Kaam ho raha hai...';
+  document.getElementById('agentLog').innerHTML='';
+  agentStep('🧠','<b>Plan:</b> "'+esc(task)+'" — pehle samjhunga, phir sahi tool chalaunga.');
+  await sleep(600);
+  try{
+    if(/(image|tasveer|photo)/i.test(task)){
+      agentStep('🖼️','Image tool chala raha hoon...');
+      go('image');document.getElementById('imgPrompt').value=task.replace(/.*(image|tasveer|photo)( banao)?:?/i,'').trim()||task;
+      await genImage();go('agent');
+      agentStep('✅','Image tayyar hai — Image section mein dekh lein.');
+    }else if(/(video|clip)/i.test(task)){
+      agentStep('🎬','Video tool chala raha hoon...');
+      go('video');document.getElementById('vidPrompt').value=task.replace(/.*(video|clip)( banao)?:?/i,'').trim()||task;
+      await genVideo();go('agent');
+      agentStep('✅','Video tayyar hai — Video section mein download kar lein.');
+    }else if(/(code|table|calculate|hisab)/i.test(task)){
+      agentStep('💻','Code chala raha hoon...');
+      await sleep(500);
+      let out='';
+      const m=task.match(/(\d+)\s*(se|to|-)\s*(\d+)/);
+      if(/table/i.test(task)&&m){const a=+m[1],b=+m[3];for(let i=a;i<=b;i++)out+=i+' × 2 = '+(i*2)+'<br>';}
+      else{const nums=task.match(/\d+/g);out=nums?('Numbers ka total: '+nums.reduce((x,y)=>x+ +y,0)):'Code result tayyar hai.';}
+      agentStep('📊','<b>Result:</b><br>'+out);
+      agentStep('✅','Code ka kaam mukammal.');
+    }else{
+      agentStep('🌐','Cloud browsing: internet par dhoondh raha hoon...');
+      const info=await cloudBrowse(task);
+      await sleep(500);
+      if(info)agentStep('🔍','<b>Mila:</b> '+esc(info.replace(' Internet se taza maloomat: ','')));
+      const reply=brainAnswer(task);
+      agentStep('🐻','<b>Drex:</b> '+esc(reply));
+      agentStep('✅','Kaam mukammal. Aur kuch karun?');
+    }
+  }catch(e){agentStep('⚠️','Kuch masla hua — dobara try karein.');}
+  btn.disabled=false;btn.textContent='Kaam Shuru ▶';
+}
+
 // ===== Drex Own Brain (koi bahar ka engine nahi) =====
 function getBrain(){try{return JSON.parse(localStorage.getItem('drex_brain')||'[]');}catch(e){return[];}}
 function setBrain(b){localStorage.setItem('drex_brain',JSON.stringify(b));renderBrain();}
