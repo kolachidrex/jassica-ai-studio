@@ -1,4 +1,4 @@
-const CACHE='jassica-ai-studio-v81';
+const CACHE='jassica-ai-studio-v9';
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'])).then(()=>self.skipWaiting()));
 });

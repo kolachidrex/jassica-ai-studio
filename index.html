@@ -436,6 +436,7 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
         <div class="status" id="cloudStatus"></div>
         <div class="row" style="margin-top:12px">
           <select id="llmModel">
+            <option value="drex">🐻 Drex — Jassica ka apna model (Default)</option>
             <option value="gemma-4-e4b-it">🧠 Gemma 4 E4B-it (3.7GB — cloud)</option>
             <option value="gemma-3n-e4b-it">🧠 Gemma 3n E4B-it (4.9GB — cloud)</option>
             <option value="gemini-2.5-flash">⚡ Gemini 2.5 Flash (tez, cloud)</option>
@@ -599,7 +600,7 @@ async function sendChat(){
   addMsg(q,'user'); inp.value=''; btn.disabled=true;
   const wait=addMsg('','ai');wait.innerHTML='<span class="typing-dots"><span></span><span></span><span></span></span>';
   try{
-    const fullPrompt=trainingContext()+(cloudKnowledge.length?'Cloud knowledge: '+cloudKnowledge.join('; ')+'. ':'')+(await cloudBrowse(q))+(agentOn?' Tum ek agentic AI assistant ho: pehle chhota plan banao, phir jawab do. ':'')+' Sawal: '+q+' (brief aur helpful jawab do)';
+    const fullPrompt='Tum Drex ho, Jassica ka apna AI model, Gemma aur Gemini ki maloomat par trained, agentic aur dostana. '+trainingContext()+(cloudKnowledge.length?'Cloud knowledge: '+cloudKnowledge.join('; ')+'. ':'')+(await cloudBrowse(q))+(agentOn?' Tum ek agentic AI assistant ho: pehle chhota plan banao, phir jawab do. ':'')+' Sawal: '+q+' (brief aur helpful jawab do)';
     const gemmaReply=await gemmaChat(fullPrompt);
     if(gemmaReply){wait.remove();addMsg(gemmaReply,'ai');return;}
     const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(fullPrompt)+'?model=openai');if(false)await fetch('https://text.pollinations.ai/'+encodeURIComponent(trainingContext()+(cloudKnowledge.length?'Cloud knowledge: '+cloudKnowledge.join('; ')+'. ':'')+(await cloudBrowse(q))+' Sawal: '+q+' (brief aur helpful jawab do)'));
@@ -767,7 +768,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='8.1.0';
+const APP_VERSION='9.0.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -883,14 +884,14 @@ setTimeout(()=>{
   if(k){k.value=localStorage.getItem('gemini_key')||'';
     k.addEventListener('change',()=>{localStorage.setItem('gemini_key',k.value.trim());toast('🔑 Key save ho gayi (sirf is phone mein)');});}
   const m=document.getElementById('llmModel');
-  if(m){m.value=localStorage.getItem('llm_model')||'gemma-4-e4b-it';
+  if(m){m.value=localStorage.getItem('llm_model')||'drex';
     m.addEventListener('change',()=>{localStorage.setItem('llm_model',m.value);toast('🧠 Model: '+m.options[m.selectedIndex].text);});}
 },600);
 async function gemmaChat(prompt){
   const key=localStorage.getItem('gemini_key')||'';
-  const model=localStorage.getItem('llm_model')||'gemma-4-e4b-it';
+  const model=localStorage.getItem('llm_model')||'drex';
   if(!key||model==='free')return null;
-  const apiModel=model==='gemma-4-e4b-it'?'gemma-3-27b-it':model==='gemma-3n-e4b-it'?'gemma-3n-e4b-it':model;
+  const apiModel=model==='drex'?'gemini-2.5-flash':model==='gemma-4-e4b-it'?'gemma-3-27b-it':model==='gemma-3n-e4b-it'?'gemma-3n-e4b-it':model;
   try{
     const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+apiModel+':generateContent?key='+encodeURIComponent(key),{
       method:'POST',headers:{'Content-Type':'application/json'},
