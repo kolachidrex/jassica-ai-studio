@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jassica AI Studio — Create Videos, Images & Chat with AI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#08080c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI Studio">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="description" content="Jassica AI Studio: generate cinematic videos, stunning images and chat with AI.">
 <style>
 :root{--bg:#08080c;--panel:#101018;--panel2:#171724;--card:#14141f;--line:#23232f;--gold:#f3d27a;--gold2:#d4a017;--text:#f5f1e6;--muted:#9a958a;--radius:18px}
@@ -112,6 +118,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
     <button data-go="chat">Chat</button>
   </nav>
   <div class="topright">
+    <button class="credits" id="installBtn" style="cursor:pointer;display:none">📲 Install App</button>
+    <button class="credits" id="updateBtn" style="cursor:pointer">🔄 Update</button>
     <div class="credits">✦ Free Studio</div>
     <div class="avatar">J</div>
   </div>
@@ -557,6 +565,69 @@ function genVideo(){
   img.onerror=()=>{st.textContent='⚠️ Video failed, please try again.';btn.disabled=false;};
   img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p+', '+style)+'?width='+W+'&height='+H+'&seed='+seed+'&nologo=true';
 }
+</script>
+<div id="updateBanner" style="display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:99;background:linear-gradient(90deg,#d4a017,#f3d27a);color:#141005;border-radius:16px;padding:16px 18px;font-weight:800;box-shadow:0 18px 50px rgba(0,0,0,.55);align-items:center;gap:12px;flex-wrap:wrap">
+  <span id="updateText">🔄 Naya update available hai!</span>
+  <button id="updateNow" style="margin-left:auto;background:#141005;color:#f3d27a;border:none;padding:11px 22px;border-radius:11px;font-weight:900;cursor:pointer">Update Now</button>
+  <button id="updateLater" style="background:none;border:none;font-weight:900;cursor:pointer;color:#141005">Baad mein</button>
+</div>
+<script>
+// ===== APP: install + in-app update =====
+const APP_VERSION='3.0.0';
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredInstall=e;
+  document.getElementById('installBtn').style.display='block';
+});
+document.getElementById('installBtn').onclick=async()=>{
+  if(!deferredInstall){alert('Install ke liye browser menu (⋮) mein "Install app / Add to Home screen" dabayein.');return;}
+  deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall=null;
+  document.getElementById('installBtn').style.display='none';
+};
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    reg.addEventListener('updatefound',()=>{
+      const nw=reg.installing;
+      nw.addEventListener('statechange',()=>{
+        if(nw.state==='installed'&&navigator.serviceWorker.controller)showUpdate('🔄 Naya app update tayyar hai!');
+      });
+    });
+  }).catch(()=>{});
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!refreshing){refreshing=true;location.reload();}
+  });
+}
+function showUpdate(msg){
+  document.getElementById('updateText').textContent=msg;
+  document.getElementById('updateBanner').style.display='flex';
+}
+document.getElementById('updateLater').onclick=()=>document.getElementById('updateBanner').style.display='none';
+document.getElementById('updateNow').onclick=async()=>{
+  document.getElementById('updateText').textContent='⏳ Updating...';
+  try{
+    const reg=await navigator.serviceWorker.getRegistration();
+    if(reg&&reg.waiting)reg.waiting.postMessage('SKIP_WAITING');
+    if(reg)await reg.update();
+  }catch(e){}
+  setTimeout(()=>location.reload(true),1200);
+};
+async function checkUpdate(manual){
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+    const v=await r.json();
+    if(v.version&&v.version!==APP_VERSION){
+      showUpdate('🔄 Naya update available hai: v'+v.version+(v.notes?' — '+v.notes:''));
+      return true;
+    }
+    if(manual)alert('✅ App up to date hai (v'+APP_VERSION+')');
+  }catch(e){ if(manual)alert('Update check nahi ho saka — internet check karein.'); }
+  return false;
+}
+document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
+setTimeout(()=>checkUpdate(false),2500);
 </script>
 </body>
 </html>
