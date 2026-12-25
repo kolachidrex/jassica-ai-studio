@@ -883,7 +883,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='17.0.0';
+const APP_VERSION='18.0.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -938,6 +938,31 @@ async function checkUpdate(manual){
 }
 document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
 setTimeout(()=>checkUpdate(false),2500);
+// ===== Browser agent features (browser-use / Skyvern / agent-browser se inspired) =====
+function searchInChat(query){
+  openBrowserInChat('https://www.google.com/search?igu=1&q='+encodeURIComponent(query));
+  addMsg('🔍 "'+query+'" search kar diya hai. Kisi page ka khulasa chahiye to likhein: /read website.com','ai');
+}
+async function readPageInChat(raw){
+  let u=raw.replace(/\s+/g,'');if(!/^https?:\/\//i.test(u))u='https://'+u;
+  const wait=addMsg('📖 Page parh raha hoon...','ai');
+  try{
+    const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(u));
+    const html=await r.text();
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    const title=doc.title||u;
+    const text=(doc.body?doc.body.innerText:'').replace(/\s+/g,' ').trim().slice(0,1200);
+    wait.remove();
+    addMsg('📄 **'+title+'**\n'+(text||'Is page par parhne wala text nahi mila.')+'\n\nPoora page dekhne ke liye: /open '+u.replace(/^https?:\/\//,''),'ai');
+  }catch(e){wait.remove();addMsg('⚠️ Page nahi parh saka — website ne roka hoga. /open se khol kar dekhein.','ai');}
+}
+function saveBookmark(url){
+  let b=[];try{b=JSON.parse(localStorage.getItem('drex_bookmarks')||'[]');}catch(e){}
+  if(!b.includes(url))b.push(url);
+  localStorage.setItem('drex_bookmarks',JSON.stringify(b));
+  toast('⭐ Bookmark save ho gaya');
+}
+
 // ===== Cloud Browser chat ke andar (Muse jaisa) =====
 function openBrowserInChat(raw){
   let u=raw.replace(/\s+/g,'');
@@ -951,7 +976,10 @@ function openBrowserInChat(raw){
     +'<span style="width:11px;height:11px;border-radius:50%;background:#febc2e;display:inline-block"></span>'
     +'<span style="width:11px;height:11px;border-radius:50%;background:#28c840;display:inline-block"></span>'
     +'<b style="font-size:14px;margin-left:4px">🌐 '+host+'</b>'
-    +'<a href="'+u+'" target="_blank" rel="noopener" style="margin-left:auto;color:#f3d27a;text-decoration:none;font-weight:800">↗</a>'
+    +'<span style="margin-left:auto;display:flex;gap:12px;align-items:center">'
+    +'<b style="cursor:pointer;color:#cfc9b8" title="Reload" onclick="const f=this.closest(\'.msg\').querySelector(\'iframe\');f.src=f.src">↻</b>'
+    +'<b style="cursor:pointer;color:#f3d27a" title="Bookmark" onclick="saveBookmark(\''+u+'\')">⭐</b>'
+    +'<a href="'+u+'" target="_blank" rel="noopener" style="color:#f3d27a;text-decoration:none;font-weight:800">↗</a></span>'
     +'<b style="cursor:pointer;color:#cfc9b8" onclick="this.closest(\'.msg\').remove()">✕</b></div>'
     +'<iframe src="'+u+'" style="width:100%;height:420px;border:none;background:#fff;display:block" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>'
     +'<div style="padding:8px 14px;font-size:12px;color:var(--muted);background:#101018">Cloud Browser — Drex ne window kholi hai. Band karne ke liye ✕ dabayein.</div>';
@@ -1305,6 +1333,10 @@ const _sendChat=sendChat;
 sendChat=async function(){
   const inp=document.getElementById('chatInput');const q=inp.value.trim();
   if(q&&await tryAdminCode(q)){inp.value='';return;}
+  const searchMatch=q.match(/^\/search\s+(.+)$/i)||q.match(/^(.+?)\s+(?:search karo|dhundo|talash karo)$/i);
+  if(searchMatch){inp.value='';addMsg(q,'me');searchInChat(searchMatch[1].trim());return;}
+  const readMatch=q.match(/^\/read\s+(.+)$/i);
+  if(readMatch){inp.value='';addMsg(q,'me');readPageInChat(readMatch[1].trim());return;}
   const openMatch=q.match(/^\/open\s+(.+)$/i)||q.match(/(?:website|site|browser)\s+(?:kholo|open karo|open)\s+(.+)$/i)||q.match(/^(.+\.(?:com|org|net|io|pk|ai))\s+(?:kholo|open karo)$/i);
   if(openMatch){inp.value='';addMsg(q,'me');openBrowserInChat(openMatch[1].trim());return;}
   if(q.toLowerCase().startsWith('/image ')){inp.value='';go('image');document.getElementById('imgPrompt').value=q.slice(7);genImage();return;}
