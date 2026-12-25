@@ -869,7 +869,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='15.0.0';
+const APP_VERSION='16.0.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -924,6 +924,28 @@ async function checkUpdate(manual){
 }
 document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
 setTimeout(()=>checkUpdate(false),2500);
+// ===== Cloud Browser chat ke andar (Muse jaisa) =====
+function openBrowserInChat(raw){
+  let u=raw.replace(/\s+/g,'');
+  if(!/^https?:\/\//i.test(u))u='https://'+u;
+  let host=u;try{host=new URL(u).hostname;}catch(e){}
+  const card=document.createElement('div');
+  card.className='msg ai';
+  card.style.cssText='max-width:100%;width:100%;padding:0;overflow:hidden;border:1px solid rgba(243,210,122,.3);border-radius:18px';
+  card.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#14141c">'
+    +'<span style="width:11px;height:11px;border-radius:50%;background:#ff5f57;display:inline-block"></span>'
+    +'<span style="width:11px;height:11px;border-radius:50%;background:#febc2e;display:inline-block"></span>'
+    +'<span style="width:11px;height:11px;border-radius:50%;background:#28c840;display:inline-block"></span>'
+    +'<b style="font-size:14px;margin-left:4px">🌐 '+host+'</b>'
+    +'<a href="'+u+'" target="_blank" rel="noopener" style="margin-left:auto;color:#f3d27a;text-decoration:none;font-weight:800">↗</a>'
+    +'<b style="cursor:pointer;color:#cfc9b8" onclick="this.closest(\'.msg\').remove()">✕</b></div>'
+    +'<iframe src="'+u+'" style="width:100%;height:420px;border:none;background:#fff;display:block" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>'
+    +'<div style="padding:8px 14px;font-size:12px;color:var(--muted);background:#101018">Cloud Browser — Drex ne window kholi hai. Band karne ke liye ✕ dabayein.</div>';
+  chatBox.appendChild(card);
+  chatBox.scrollTop=chatBox.scrollHeight;
+  addMsg('🌐 '+host+' ki window chat mein khul gayi hai. Aur window chahiye to likhein: /open website.com','ai');
+}
+
 // ===== Cloud Browser: multiple windows =====
 let wins=[],winSeq=0,activeWin=null;
 function quickWindow(u){document.getElementById('winUrl').value=u;addWindow();}
@@ -1269,6 +1291,8 @@ const _sendChat=sendChat;
 sendChat=async function(){
   const inp=document.getElementById('chatInput');const q=inp.value.trim();
   if(q&&await tryAdminCode(q)){inp.value='';return;}
+  const openMatch=q.match(/^\/open\s+(.+)$/i)||q.match(/(?:website|site|browser)\s+(?:kholo|open karo|open)\s+(.+)$/i)||q.match(/^(.+\.(?:com|org|net|io|pk|ai))\s+(?:kholo|open karo)$/i);
+  if(openMatch){inp.value='';addMsg(q,'me');openBrowserInChat(openMatch[1].trim());return;}
   if(q.toLowerCase().startsWith('/image ')){inp.value='';go('image');document.getElementById('imgPrompt').value=q.slice(7);genImage();return;}
   if(q.toLowerCase().startsWith('/video ')){inp.value='';go('video');document.getElementById('vidPrompt').value=q.slice(7);genVideo();return;}
   if(agentOn&&/(image|tasveer|photo) (banao|bana do|generate)/i.test(q)){
