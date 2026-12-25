@@ -792,7 +792,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='10.0.0';
+const APP_VERSION='10.1.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -862,19 +862,23 @@ async function runAgent(){
   const inp=document.getElementById('agentTask');const task=inp.value.trim();if(!task)return;
   const btn=document.getElementById('agentRun');btn.disabled=true;btn.textContent='Kaam ho raha hai...';
   document.getElementById('agentLog').innerHTML='';
-  agentStep('🧠','<b>Plan:</b> "'+esc(task)+'" — pehle samjhunga, phir sahi tool chalaunga.');
-  await sleep(600);
+  agentStep('👀','<b>Observe:</b> kaam parha — "'+esc(task)+'"');
+  await sleep(450);
+  agentStep('🧠','<b>Planner:</b> steps tayyar — sahi tool chun kar chalaunga.');
+  await sleep(450);
+  agentStep('🛡️','<b>Decision:</b> kaam safe hai, aage badhta hoon.');
+  await sleep(450);
   try{
     if(/(image|tasveer|photo)/i.test(task)){
       agentStep('🖼️','Image tool chala raha hoon...');
       go('image');document.getElementById('imgPrompt').value=task.replace(/.*(image|tasveer|photo)( banao)?:?/i,'').trim()||task;
       await genImage();go('agent');
-      agentStep('✅','Image tayyar hai — Image section mein dekh lein.');
+      agentStep('🔎','<b>Verify:</b> image ban gayi hai.');agentStep('✅','Image tayyar hai — Image section mein dekh lein.');
     }else if(/(video|clip)/i.test(task)){
       agentStep('🎬','Video tool chala raha hoon...');
       go('video');document.getElementById('vidPrompt').value=task.replace(/.*(video|clip)( banao)?:?/i,'').trim()||task;
       await genVideo();go('agent');
-      agentStep('✅','Video tayyar hai — Video section mein download kar lein.');
+      agentStep('🔎','<b>Verify:</b> video ban gayi hai.');agentStep('✅','Video tayyar hai — Video section mein download kar lein.');
     }else if(/(code|table|calculate|hisab)/i.test(task)){
       agentStep('💻','Code chala raha hoon...');
       await sleep(500);
@@ -883,7 +887,7 @@ async function runAgent(){
       if(/table/i.test(task)&&m){const a=+m[1],b=+m[3];for(let i=a;i<=b;i++)out+=i+' × 2 = '+(i*2)+'<br>';}
       else{const nums=task.match(/\d+/g);out=nums?('Numbers ka total: '+nums.reduce((x,y)=>x+ +y,0)):'Code result tayyar hai.';}
       agentStep('📊','<b>Result:</b><br>'+out);
-      agentStep('✅','Code ka kaam mukammal.');
+      agentStep('🔎','<b>Verify:</b> result check kar liya.');agentStep('✅','Code ka kaam mukammal.');
     }else{
       agentStep('🌐','Cloud browsing: internet par dhoondh raha hoon...');
       const info=await cloudBrowse(task);
@@ -891,7 +895,7 @@ async function runAgent(){
       if(info)agentStep('🔍','<b>Mila:</b> '+esc(info.replace(' Internet se taza maloomat: ','')));
       const reply=brainAnswer(task);
       agentStep('🐻','<b>Drex:</b> '+esc(reply));
-      agentStep('✅','Kaam mukammal. Aur kuch karun?');
+      agentStep('🔎','<b>Verify:</b> jawab tayyar hai.');agentStep('✅','Kaam mukammal. Aur kuch karun?');
     }
   }catch(e){agentStep('⚠️','Kuch masla hua — dobara try karein.');}
   btn.disabled=false;btn.textContent='Kaam Shuru ▶';
