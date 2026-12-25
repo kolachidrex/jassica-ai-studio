@@ -227,6 +227,20 @@ input:focus,textarea:focus{ border-color:#d4a017 !important; outline:none; box-s
 img,video{ content-visibility:auto; }
 @media (prefers-reduced-motion:reduce){ *{animation:none !important;transition:none !important} }
 </style>
+
+<style id="hfAdapt">
+/* ===== Hugging Face open-source chat style adapt (Gemini-style dark card) ===== */
+:root{ --hf-card:#131318; --hf-line:rgba(255,255,255,.08); --hf-text:#e8e6df; --hf-muted:#a8a49a; }
+body{ font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif !important; color:var(--hf-text); }
+.msg{ border-radius:20px !important; line-height:1.55; font-size:16px; }
+.msg.ai{ background:var(--hf-card) !important; border:1px solid var(--hf-line); }
+.msg.me,.msg.user{ background:linear-gradient(135deg,#3a2f10,#241c08) !important; border:1px solid rgba(243,210,122,.25); }
+#chatInput{ font-size:16px !important; border-radius:999px !important; padding:14px 20px !important; background:#17171f !important; }
+.chip{ border-radius:999px !important; background:#17171f !important; border:1px solid var(--hf-line) !important; color:var(--hf-text) !important; padding:10px 16px !important; }
+.chip:active{ background:#241c08 !important; }
+h2{ font-weight:800; letter-spacing:-.3px; }
+.sub{ color:var(--hf-muted) !important; line-height:1.5; }
+</style>
 </head>
 <body>
 
@@ -869,7 +883,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='16.0.0';
+const APP_VERSION='17.0.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
