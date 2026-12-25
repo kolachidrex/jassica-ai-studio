@@ -767,7 +767,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='8.0.0';
+const APP_VERSION='8.1.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -823,7 +823,7 @@ async function checkUpdate(manual){
 document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
 setTimeout(()=>checkUpdate(false),2500);
 // ===== Admin mode (code word se khulta hai) =====
-const ADMIN_HASH='2351190e6bf1877ffe56c3a46006aaa64a6fbd2a88c24d7eab4da26e7fae0782';
+const ADMIN_HASH='87d58d91ad138cdd2c4c1ef27245b3c22b187cb944a6cd365569e63f8ebcdc88';
 let adminUnlocked=sessionStorage.getItem('remy_admin')==='1';
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t.trim().toLowerCase()));
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
