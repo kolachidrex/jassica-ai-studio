@@ -436,6 +436,7 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
         <div class="status" id="cloudStatus"></div>
         <div class="row" style="margin-top:12px">
           <select id="llmModel">
+            <option value="drex-own">🐻 Drex Own Brain — sirf meri training, koi Google nahi</option>
             <option value="drex">🐻 Drex — Jassica ka apna model (Default)</option>
             <option value="gemma-4-e4b-it">🧠 Gemma 4 E4B-it (3.7GB — cloud)</option>
             <option value="gemma-3n-e4b-it">🧠 Gemma 3n E4B-it (4.9GB — cloud)</option>
@@ -457,6 +458,14 @@ body.chat-mode #chatBtn{border-radius:999px;padding:12px 24px}
     <section class="panel" id="panel-admin">
       <h2>🔐 Admin Panel</h2>
       <p class="sub">Sirf owner ke liye. Yahan se knowledge seedha GitHub repository mein update hoti hai.</p>
+      <div style="background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:16px">
+        <b>🧠 Drex Own Brain — Sawal/Jawab Sikhao</b>
+        <p class="sub" style="margin:6px 0">Yeh Drex ka apna dimagh hai — koi Google engine nahi. Jo sawal-jawab aap sikhayengi, Drex bilkul waisa hi jawab dega.</p>
+        <div class="row"><input id="brainQ" placeholder="Sawal... e.g. Tum kon ho"></div>
+        <div class="row"><input id="brainA" placeholder="Jawab... e.g. Main Drex hoon, Jassica ka model">
+        <button class="generate" onclick="brainTeach()">Sikhao ✦</button></div>
+        <div id="brainList" style="margin-top:12px;display:flex;flex-direction:column;gap:9px"></div>
+      </div>
       <div class="row"><input id="adminFact" placeholder="Naya knowledge fact likhein...">
         <button class="generate" onclick="adminAddFact()">Add ✦</button></div>
       <div id="adminFacts" style="margin-top:14px;display:flex;flex-direction:column;gap:9px"></div>
@@ -768,7 +777,7 @@ function genVideo(){
 </div>
 <script>
 // ===== APP: install + in-app update =====
-const APP_VERSION='9.0.0';
+const APP_VERSION='9.1.0';
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); deferredInstall=e;
@@ -823,6 +832,39 @@ async function checkUpdate(manual){
 }
 document.getElementById('updateBtn').onclick=()=>checkUpdate(true);
 setTimeout(()=>checkUpdate(false),2500);
+// ===== Drex Own Brain (koi bahar ka engine nahi) =====
+function getBrain(){try{return JSON.parse(localStorage.getItem('drex_brain')||'[]');}catch(e){return[];}}
+function setBrain(b){localStorage.setItem('drex_brain',JSON.stringify(b));renderBrain();}
+function renderBrain(){
+  const list=document.getElementById('brainList');if(!list)return;
+  const b=getBrain();
+  list.innerHTML=b.length?b.map((p,i)=>'<div style="background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 15px;display:flex;gap:10px;align-items:center"><span style="flex:1"><b>Q:</b> '+esc(p.q)+'<br><b>A:</b> '+esc(p.a)+'</span><button class="tool-btn" onclick="brainDel('+i+')">✕</button></div>').join('')
+    :'<p style="color:var(--muted)">Abhi Drex ka dimagh khaali hai — pehla sawal-jawab sikhayein.</p>';
+}
+function brainTeach(){
+  const q=document.getElementById('brainQ').value.trim(),a=document.getElementById('brainA').value.trim();
+  if(!q||!a)return;const b=getBrain();b.push({q,a});setBrain(b);
+  document.getElementById('brainQ').value='';document.getElementById('brainA').value='';
+  toast('🧠 Drex ne seekh liya!');
+}
+function brainDel(i){const b=getBrain();b.splice(i,1);setBrain(b);}
+function brainAnswer(q){
+  const norm=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+  const nq=norm(q);const b=getBrain();
+  for(const p of b){if(norm(p.q)===nq)return p.a;}
+  let best=null,bestScore=0;
+  for(const p of b){
+    const words=norm(p.q).split(' ').filter(w=>w.length>2);
+    const score=words.filter(w=>nq.includes(w)).length/Math.max(words.length,1);
+    if(score>bestScore){bestScore=score;best=p;}
+  }
+  if(best&&bestScore>=0.5)return best.a;
+  const facts=cloudKnowledge.filter(f=>f.toLowerCase().split(' ').some(w=>w.length>4&&nq.includes(w)));
+  if(facts.length)return facts.slice(0,2).join(' ');
+  return 'Yeh mujhe abhi nahi sikhaya gaya. Admin panel mein ja kar mujhe is ka jawab sikha dein, phir main hamesha yaad rakhunga. 🐻';
+}
+renderBrain();
+
 // ===== Admin mode (code word se khulta hai) =====
 const ADMIN_HASH='87d58d91ad138cdd2c4c1ef27245b3c22b187cb944a6cd365569e63f8ebcdc88';
 let adminUnlocked=sessionStorage.getItem('remy_admin')==='1';
@@ -1013,6 +1055,10 @@ sendChat=async function(){
   if(agentOn&&/(video|clip) (banao|bana do|generate)/i.test(q)){
     inp.value='';addMsg(q,'me');addMsg('🤖 Agentic: video bana raha hoon...','ai');
     go('video');document.getElementById('vidPrompt').value=q;genVideo();return;}
+  if((localStorage.getItem('llm_model')||'drex')==='drex-own'){
+    inp.value='';addMsg(q,'me');
+    const wait=addMsg('','ai');wait.innerHTML='<span class="typing-dots"><span></span><span></span><span></span></span>';
+    setTimeout(()=>{wait.remove();addMsg(brainAnswer(q),'ai');},500);return;}
   if(navigator.vibrate)navigator.vibrate(12);
   await _sendChat(); saveChat();
 };
